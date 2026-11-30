@@ -59,7 +59,11 @@ export function OptimizationLab() {
   /** Cambia cuando el umbral llega por otra vía y descarta el borrador del campo. */
   const [revision, setRevision] = useState(0);
   const { thresholdMs, users: load } = analysis;
-  const { baseResponseMs: base, referenceCapacityUsers: capacity } = mathModelConfig.response;
+  const {
+    baseResponseMs: base,
+    growthCoefficientMs: growth,
+    referenceCapacityUsers: capacity,
+  } = mathModelConfig.response;
   const lastUser = capacity - 1;
 
   function setThreshold(next: number) {
@@ -160,7 +164,21 @@ export function OptimizationLab() {
           </div>
           <div>
             <Formula expression={generalBoundTex} label="cota general" />
-            <p>Válida cuando L ≥ B, con B = {formatters.milliseconds(base)}.</p>
+            <p>Válida cuando L ≥ B.</p>
+            <dl className="opt-symbols" aria-label="Variables de la fórmula general">
+              <div>
+                <dt>C = {formatters.users(capacity)}</dt>
+                <dd>capacidad de referencia.</dd>
+              </div>
+              <div>
+                <dt>k = {formatters.milliseconds(growth)}</dt>
+                <dd>coeficiente del modelo de respuesta.</dd>
+              </div>
+              <div>
+                <dt>B = {formatters.milliseconds(base)}</dt>
+                <dd>tiempo base: respuesta teórica sin usuarios, R(0).</dd>
+              </div>
+            </dl>
           </div>
         </div>
       </Card>

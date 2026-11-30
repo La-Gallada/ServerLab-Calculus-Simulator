@@ -1600,6 +1600,25 @@ h2 {
 .opt-problem__grid p {
   margin-top: 0.2rem;
 }
+.opt-symbols {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+}
+.opt-symbols > div {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.35rem;
+}
+.opt-symbols dt {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.opt-symbols dd {
+  margin: 0;
+  color: var(--sl-muted);
+}
 .opt-metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

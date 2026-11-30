@@ -129,6 +129,23 @@ export function DerivativesLab() {
       : mode === 'first'
         ? 'Primera derivada'
         : 'Segunda derivada';
+  const panel = {
+    tangent: {
+      name: 'Recta tangente',
+      subtitle: 'Aproximación local',
+      formula: 'ecuación de la recta tangente aproximada',
+    },
+    first: {
+      name: 'Primera derivada',
+      subtitle: 'Tasa de cambio',
+      formula: 'expresión de la primera derivada',
+    },
+    second: {
+      name: 'Segunda derivada',
+      subtitle: 'Cambio de la tasa',
+      formula: 'expresión de la segunda derivada',
+    },
+  }[mode];
   const unit = mode === 'tangent' ? 'ms' : mode === 'first' ? 'ms/usuario' : 'ms/usuario²';
   const visibleFormula =
     mode === 'tangent'
@@ -363,9 +380,9 @@ export function DerivativesLab() {
           />
         </Card>
         <Card className="tangent-card">
-          <p className="eyebrow">Recta tangente</p>
-          <h2>Aproximación local</h2>
-          <Formula expression={visibleFormula} label="ecuación de la recta tangente aproximada" />
+          <p className="eyebrow">{panel.name}</p>
+          <h2>{panel.subtitle}</h2>
+          <Formula expression={visibleFormula} label={panel.formula} />
           <p>
             La pendiente es R′({users}) = <strong>{format(first.value, 6)} ms/usuario</strong>. La
             ecuación visible está redondeada sólo para lectura; el gráfico usa la utilidad exacta

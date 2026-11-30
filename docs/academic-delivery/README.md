@@ -23,5 +23,4 @@ El paquete completo con capturas se genera como `ServerLab-Grupo4-Paquete-Academ
 
 1. **Confirmar el modelo** con el grupo.
 2. **Tabla de límites del documento:** cerca de n = 500 usa una pendiente cercana a 0,8; con la función confirmada R′(500) = 1,6. Usar R(499) ≈ 498,403194 ms y R(501) ≈ 501,603206 ms.
-3. **Publicación:** estas figuras corresponden a la versión corregida M11.1. Hasta que se publique, el sitio <https://serverlab-calculus-simulator.pages.dev/> muestra las gráficas anteriores.
-4. En Optimización, la fórmula general de la pantalla usa C y k sin definirlos al lado: C = 1000 y k = 400.
+3. **Publicación:** estas figuras corresponden a la versión de ServerLab con las gráficas corregidas. Comprobar que el sitio publicado la muestre antes de exponer.

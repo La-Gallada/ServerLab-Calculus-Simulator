@@ -5,7 +5,7 @@
 | Archivo | Bytes | SHA-256 |
 | --- | --- | --- |
 | INDICE-FIGURAS.md | 20298 | a520de0b9ed9b95c6d0368b4f7012f1b8371fa2587e2de9e23487e9f3619be25 |
-| README.md | 1629 | 9d0c40d124c2c36350e9f40520ca7ad6515bfc0b80f9637567e526862d291903 |
+| README.md | 1491 | f94a4936ccdca708b393ada77b0a7f9275415f0016c96a24f75283ce998803a6 |
 | SELECCION-RECOMENDADA.md | 2711 | cfda73cf6cfe44f1e44dad7367d3de58ecde32062fa874718fd4bb97388b12f9 |
 | csv/FIG-01-serverlab-tiempo-respuesta-n500-regional.csv | 24716 | 352b60354f548fb1eb4883d7e5a798ef0b8374f833fa6099db1c7e54e09db15c |
 | csv/FIG-01-serverlab-tiempo-respuesta-n500.csv | 24716 | 8a0c21311d485e10a77eed9f848d3774f9f820c73a28928482db45d6788ea591 |
