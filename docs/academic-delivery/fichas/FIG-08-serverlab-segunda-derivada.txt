@@ -1,0 +1,20 @@
+Título: Segunda derivada del tiempo de respuesta, R″(n)
+Descripción: Variación de la tasa instantánea; su signo positivo indica convexidad.
+Variables y unidades:
+- n: usuarios concurrentes (usuarios)
+- R″(n): tasa de cambio de R′ (ms/usuario²)
+Parámetros utilizados:
+- Punto marcado: 500 usuarios
+- Escala: logarítmica
+Dominio: Extensión continua 0 ≤ n < 1000; la operación usa enteros de 0 a 999. n = 1000 no se evalúa.
+Modelo matemático:
+- R(n) = 100 + 400n/(1000 − n), con 0 ≤ n < 1000 (ms)
+- R″(n) = (2 · 400 · 1000)/(1000 − n)³ (ms/usuario²)
+Identificador del modelo: serverlab-group4-response-transfer-v2
+Versión del modelo: group4-alignment-2026-11 (provisional)
+Escala gráfica: Eje horizontal lineal y eje vertical logarítmico de base 10.
+Resumen: R″(n) crece de 0,0008 a 800 000 ms/usuario² entre 0 y 999 usuarios.
+
+Nota. Elaboración propia del Grupo #4 mediante ServerLab, a partir del modelo matemático hipotético del proyecto de investigación.
+Autoría: Desarrollado por el Grupo #4. Proyecto de Investigación de Cálculo I. Ingeniería en Sistemas. Universidad Latina de Costa Rica. III Cuatrimestre, 2026.
+Aclaración: los valores provienen de un modelo hipotético y provisional; no son mediciones de un servidor real.

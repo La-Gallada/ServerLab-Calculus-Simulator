@@ -75,11 +75,11 @@ Fuente: [MATHEMATICAL-MODEL.md](MATHEMATICAL-MODEL.md). Identificador `serverlab
 
 ## Selección recomendada
 
-El [catálogo](ACADEMIC-FIGURES-CATALOG.md) tiene 20 figuras. La selección definitiva queda **pendiente**: se decidirá al preparar el paquete final. Como mínimo conviene cubrir respuesta, los tres límites, la recta tangente, los tres flujos de transferencia y la región factible con su verificación.
+El [catálogo](ACADEMIC-FIGURES-CATALOG.md) tiene 20 figuras. La propuesta de 11 para el documento está en [la selección recomendada](academic-delivery/SELECCION-RECOMENDADA.md), con el detalle de cada una en [el índice](academic-delivery/INDICE-FIGURAS.md).
 
-## Paquete local
+## Material y paquete
 
-[academic-delivery/](academic-delivery/README.md) contiene el paquete generado en M10 con el **modelo anterior**: no debe usarse. El paquete con el modelo actual todavía no se ha generado.
+[academic-delivery/](academic-delivery/README.md) contiene las 20 figuras del modelo M11 con las gráficas corregidas en M11.1 (PNG, SVG, CSV, fichas, QR, índice, selección y manifiesto). El ZIP `ServerLab-Grupo4-Paquete-Academico-M11-Final.zip` añade las capturas y se conserva localmente, sin versionar.
 
 ## Pendiente de confirmar con el grupo
 

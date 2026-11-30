@@ -16,7 +16,9 @@
 
 M11 (alineación matemática con el modelo del Grupo #4), autorizado después, está completado: configuración y motor, tres flujos de transferencia, continuidad en n = 500, 20 figuras, pruebas y evidencia.
 
-Después de M11 no hay hitos autorizados. Pendientes fuera de hito: confirmación del modelo por el grupo, publicación y verificación en producción, pruebas en Firefox y WebKit y entrega académica definitiva.
+M11.1, intervención correctiva autorizada, está completado: recta tangente visible, rótulo de la vista habitual, minigráfica de R′, marcadores de optimización y material académico regenerado.
+
+Después de M11.1 no hay hitos autorizados. Pendientes fuera de hito: confirmación del modelo por el grupo, publicación y verificación en producción, pruebas en Firefox y WebKit y entrega académica definitiva.
 
 Secuencia obligatoria: no iniciar un hito hasta cumplir el criterio del anterior, salvo autorización explícita del usuario.
 

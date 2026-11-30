@@ -1,0 +1,9 @@
+﻿Usuarios (n) (usuarios);Tiempo de respuesta (ms);Umbral (ms);Estado
+497;495,2286282306163;500;factible
+498;496,81274900398404;500;factible
+499;498,40319361277443;500;factible
+500;500;500;máximo entero factible
+501;501,60320641282567;500;no factible
+502;503,2128514056225;500;no factible
+503;504,82897384305835;500;no factible
+504;506,4516129032258;500;no factible

@@ -54,4 +54,4 @@ node scripts/serve-dist.mjs
 
 Abrir <http://127.0.0.1:4173>. Probar este paso con la red desconectada antes del día de la exposición.
 
-2. **Sin equipo preparado:** exportar antes desde la aplicación las figuras que se vayan a mostrar y llevarlas en una memoria. Las de `docs/academic-delivery/` son del modelo anterior: no usarlas.
+2. **Sin equipo preparado:** mostrar las figuras de `docs/academic-delivery/png/` (copiarlas a una memoria junto con su índice).

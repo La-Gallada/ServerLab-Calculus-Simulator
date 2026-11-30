@@ -15,6 +15,8 @@ import {
   buildVerificationFigure,
   optimizationScenarios,
   solveThreshold,
+  layoutLegend,
+  layoutMarkers,
   responseCeiling,
   type ResponseScale,
 } from './optimizationFigures';
@@ -89,6 +91,7 @@ export function OptimizationLab() {
   const userMargin = maximum === undefined ? null : maximum - load;
   const timeMargin = thresholdMs - currentMs;
   const ceiling = responseCeiling(figure, view, highest.value);
+  const markers = layoutMarkers(figure, ceiling);
 
   const status = !feasible
     ? 'No hay solución factible'
@@ -256,7 +259,8 @@ export function OptimizationLab() {
             aria-describedby="opt-response-summary"
           >
             <ResponseRegionChart figure={figure} ceiling={ceiling} />
-            <FigureLegend items={figure.legend} />
+            <FigureLegend items={layoutLegend(figure, markers)} />
+            {markers.note && <p className="chart-note">{markers.note}</p>}
             <figcaption className="chart-note">
               <span id="opt-response-summary">{summary}</span>{' '}
               <span data-testid="opt-outside">{outside}</span> Escala lineal; R(n) no se evalúa en n

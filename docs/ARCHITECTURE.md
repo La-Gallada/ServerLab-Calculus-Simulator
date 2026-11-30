@@ -23,7 +23,7 @@ tests/e2e/         flujo de navegación Playwright
 
 `SimulationProvider` conserva exclusivamente la entrada válida de simulación y expone `update` y `reset`. `Dashboard` obtiene una única instantánea con `simulationSnapshot(input)` para las métricas derivadas; las series se obtienen de `responseCurve`, `derivativeCurve` y `transferCurve`. Así, React sólo orquesta estado y presentación, sin fórmulas duplicadas.
 
-La curva principal tiene dos resoluciones: `Carga habitual` muestrea hasta 80 usuarios para facilitar la lectura y `Dominio operativo` hasta 99. Ambos límites permanecen dentro del dominio: la capacidad `C=100` es una línea de referencia, jamás un dato evaluado. Recharts recibe puntos numéricos no formateados y los formateadores se aplican solamente en ejes, tooltips y textos.
+La curva principal tiene dos resoluciones: `Carga habitual` muestrea hasta el 80 % de la capacidad y `Dominio operativo` hasta el último usuario. Ambos límites permanecen dentro del dominio: la capacidad es una línea de referencia, jamás un dato evaluado. Recharts recibe puntos numéricos no formateados y los formateadores se aplican solamente en ejes, tooltips y textos.
 
 ## Laboratorio de límites de M04
 
@@ -75,8 +75,12 @@ La estrategia prevista (clonar el SVG de Recharts) se sustituyó por un renderiz
 
 ## Producción (M10)
 
-`public/_headers` define la política de contenido y los demás encabezados. `scripts/serve-dist.mjs` sirve `dist` aplicando ese archivo y es el servidor de las pruebas E2E. Las fuentes no se incrustan como `data:` (`assetsInlineLimit` en `vite.config.ts`) para que `font-src 'self'` baste. `src/config/authorship.ts` centraliza autoría, aviso de no oficialidad y versión; `index.html` y los documentos repiten el texto porque no se generan desde código. El paquete académico se produce con `tests/e2e/academic-package.spec.ts` desde la propia aplicación.
+`public/_headers` define la política de contenido y los demás encabezados. `scripts/serve-dist.mjs` sirve `dist` aplicando ese archivo y es el servidor de las pruebas E2E. Las fuentes no se incrustan como `data:` (`assetsInlineLimit` en `vite.config.ts`) para que `font-src 'self'` baste. `src/config/authorship.ts` centraliza autoría, aviso de no oficialidad y versión; `index.html` y los documentos repiten el texto porque no se generan desde código.
 
 ## Alineación matemática (M11)
 
 `mathModelConfig.transfer` define los flujos `inbound` y `outbound`; el total se obtiene sumando sus parámetros en `flowParameters`. Las funciones de `src/math/transfer.ts` reciben el flujo como último argumento (`total` por omisión). El flujo elegido en Integrales gobierna gráfica, tabla, procedimiento y exportación; es estado local.
+
+## Gráficas corregidas (M11.1)
+
+`features/derivatives/derivativeWindow.ts` define la ventana, los ejes y la ecuación de la recta tangente; laboratorio y figura exportable consumen las mismas funciones. `layoutMarkers` y `layoutLegend` (`features/optimization/optimizationFigures.ts`) deciden qué marcadores se dibujan en la región factible para ambas vistas; los datos conservan todos los puntos. La minigráfica de R′ usa un eje logarítmico por décadas.

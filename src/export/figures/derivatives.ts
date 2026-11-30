@@ -1,5 +1,9 @@
 import { mathModelConfig } from '../../config/model';
-import { tangentWindow } from '../../features/derivatives/derivativeWindow';
+import {
+  tangentEquation,
+  tangentFrame,
+  tangentWindow,
+} from '../../features/derivatives/derivativeWindow';
 import {
   derivativeCurve,
   firstDerivative,
@@ -46,9 +50,9 @@ export const tangentFigure: FigureDefinition = {
   parameters: [usersParameter('Punto de tangencia (n)')],
   build(values) {
     const users = numberValue(values, 'users');
-    const { curveStart, curveEnd, tangentStart, tangentEnd } = tangentWindow(users);
-    const curve = responseCurve(curveStart, curveEnd, 120);
-    const tangent = tangentCurve(users, tangentStart, tangentEnd, 25);
+    const { start, end } = tangentWindow(users);
+    const curve = responseCurve(start, end, 121);
+    const tangent = tangentCurve(users, start, end, 121);
     const line = tangentLine(users);
     if (!curve.ok) return curve;
     if (!tangent.ok) return tangent;
@@ -64,31 +68,33 @@ export const tangentFigure: FigureDefinition = {
     for (const n of [...abscissas].sort((a, b) => a - b)) {
       const response = responseTime(n);
       if (!response.ok) return response;
-      const inTangent = n >= tangentStart && n <= tangentEnd;
       data.push({
         users: n,
         responseMs: response.value,
-        tangentMs: inTangent ? line.value.evaluate(n) : null,
+        tangentMs: line.value.evaluate(n),
       });
     }
-    const visible = data.filter((p) => p.users >= curveStart && p.users <= curveEnd);
-    const ceiling = niceCeiling(Math.max(...visible.map((p) => p.responseMs)));
+    // El eje incluye ambos trazos completos: así se aprecia cómo se separan.
+    const frame = tangentFrame(users, [
+      ...data.map((p) => p.responseMs),
+      ...tangent.value.map((p) => p.responseMs),
+    ]);
     return success({
       title: `Tiempo de respuesta y recta tangente en n = ${users}`,
       notes: [
         `R(${users}) ${equals(responseMs)} ms · pendiente R′(${users}) ${equals(slopeMsPerUser)} ms/usuario`,
-        `Recta tangente: y ≈ ${formatValue(responseMs, 3)} + ${formatValue(slopeMsPerUser, 3)}(n − ${users})`,
+        `Recta tangente: ${tangentEquation(users, responseMs, slopeMsPerUser).text}`,
       ],
       chart: {
-        x: linearAxis(usersAxisLabel, [curveStart, curveEnd]),
-        y: linearAxis('Tiempo de respuesta (ms)', [0, ceiling]),
+        x: linearAxis(usersAxisLabel, frame.x.domain, frame.x.ticks),
+        y: linearAxis('Tiempo de respuesta (ms)', frame.y.domain, frame.y.ticks),
         bands: [],
         areas: [],
         lines: [
           {
             role: 'primary',
             points: xy(
-              visible,
+              data,
               (p) => p.users,
               (p) => p.responseMs,
             ),
@@ -126,11 +132,10 @@ export const tangentFigure: FigureDefinition = {
       },
       parameters: [
         { label: 'Punto de tangencia', value: `${users} usuarios` },
-        { label: 'Ventana', value: `${curveStart} a ${curveEnd} usuarios` },
+        { label: 'Ventana', value: `${formatValue(start, 3)} a ${formatValue(end, 3)} usuarios` },
       ],
       domain: continuousDomain(),
-      scale:
-        'Lineal en ambos ejes; conserva la pendiente. La tangente se recorta si sale del área de trazado.',
+      scale: `Lineal en ambos ejes; ventana ampliada de ${formatValue(start, 3)} a ${formatValue(end, 3)} usuarios. El eje vertical puede no comenzar en cero.`,
       summary: `La recta tangente toca R(n) en n = ${users} con pendiente ${formatValue(slopeMsPerUser, 4)} ms/usuario.`,
       fileSlug: `recta-tangente-n${users}`,
     });

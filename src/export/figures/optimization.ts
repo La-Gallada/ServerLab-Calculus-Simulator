@@ -3,6 +3,7 @@ import {
   buildCapacityFigure,
   buildResponseFigure,
   buildVerificationFigure,
+  layoutMarkers,
   optimizationFigureIds,
   optimizationScenarios,
   responseCeiling,
@@ -110,6 +111,8 @@ function regionContent(
   const feasible = solution.kind === 'feasible' ? solution : null;
   const frontier = regions.feasible?.[1] ?? null;
   const outside = figure.currentResponseMs > ceiling;
+  const layout = layoutMarkers(figure, ceiling);
+  const drawn = (role: MarkedPoint['role']) => layout.visible.some((p) => p.role === role);
   const base = mathModelConfig.response.baseResponseMs;
   const solutionNote = feasible
     ? `n* ${equals(feasible.continuousIntersectionUsers, 7)} · máximo entero m = ${feasible.maximumIntegerUsers} · R(m) ${equals(feasible.responseAtMaximumMs, 7)} ms${feasible.responseAtNextUserMs === undefined ? ` · el usuario ${capacity()} está fuera del dominio` : ` · R(m+1) ${equals(feasible.responseAtNextUserMs, 7)} ms`}`
@@ -120,6 +123,7 @@ function regionContent(
     notes: [
       solutionNote,
       `Carga de análisis n = ${load}: R(n) ${equals(figure.currentResponseMs, 4)} ms${outside ? ' (fuera de la vista)' : ''}`,
+      ...(layout.note ? [layout.note] : []),
     ],
     chart: {
       x: usersAxis(),
@@ -178,7 +182,7 @@ function regionContent(
         },
       ],
       // El máximo entero se dibuja al final para que ningún otro punto lo oculte.
-      markers: [...figure.points]
+      markers: [...layout.visible]
         .sort((a, b) => Number(a.role === 'maximum') - Number(b.role === 'maximum'))
         .map(marker),
     },
@@ -193,13 +197,11 @@ function regionContent(
         ? [
             { kind: 'line' as const, role: 'frontier' as const, label: 'Frontera continua' },
             roleLegend('intersection', 'Intersección'),
-            roleLegend('maximum', 'Máximo entero m'),
+            roleLegend('maximum', layout.maximumLabel),
           ]
         : []),
-      ...(figure.points.some((p) => p.role === 'next')
-        ? [roleLegend('next', 'Usuario m + 1')]
-        : []),
-      ...(outside ? [] : [roleLegend('current', 'Carga de análisis')]),
+      ...(drawn('next') ? [roleLegend('next', 'Usuario m + 1')] : []),
+      ...(outside || !drawn('current') ? [] : [roleLegend('current', 'Carga de análisis')]),
       { kind: 'line', role: 'capacity', label: 'Capacidad (no evaluada)' },
     ],
     table: {

@@ -317,3 +317,84 @@ export function verificationTicks(figure: VerificationFigure): number[] {
   const intervals = Math.ceil((high - bottom) / step);
   return Array.from({ length: intervals + 1 }, (_, index) => bottom + step * index);
 }
+
+/** Proporción aproximada del área de trazado: ancho y alto en unidades de pantalla. */
+const plot = { width: 1030, height: 530 };
+/** Separación mínima para que dos marcadores se distingan. */
+const markerGap = 24;
+
+export interface MarkerLayout {
+  /** Puntos que se dibujan. */
+  visible: MarkedPoint[];
+  /** Puntos omitidos por quedar encima del máximo entero. */
+  merged: MarkedPoint[];
+  /** Explicación de lo que reúne el punto dibujado, si se omitió alguno. */
+  note: string | null;
+  /** Rótulo del máximo entero en la leyenda. */
+  maximumLabel: string;
+}
+
+/**
+ * Decide qué marcadores dibujar en la región factible. Intersección y máximo se
+ * muestran siempre (anillo y punto concéntricos); el usuario siguiente y la carga
+ * de análisis se omiten cuando caerían encima. Los datos conservan todos los puntos.
+ */
+export function layoutMarkers(figure: ResponseFigure, ceiling: number): MarkerLayout {
+  const capacity = mathModelConfig.response.referenceCapacityUsers;
+  const maximum = figure.points.find((point) => point.role === 'maximum');
+  const overlaps = (point: MarkedPoint) =>
+    maximum !== undefined &&
+    Math.hypot(
+      ((point.users - maximum.users) / capacity) * plot.width,
+      ((point.responseMs - maximum.responseMs) / ceiling) * plot.height,
+    ) < markerGap;
+  const merged = figure.points.filter(
+    (point) => (point.role === 'next' || point.role === 'current') && overlaps(point),
+  );
+  const visible = figure.points.filter((point) => !merged.includes(point));
+  const intersection = figure.points.find((point) => point.role === 'intersection');
+  const current = merged.find((point) => point.role === 'current');
+  const next = merged.find((point) => point.role === 'next');
+  const sharedLoad = current !== undefined && current.users === maximum?.users;
+  const sentences: string[] = [];
+  if (maximum && merged.length) {
+    const together = [
+      ...(intersection && intersection.users === maximum.users ? ['la intersección continua'] : []),
+      'el máximo entero',
+      ...(sharedLoad ? ['la carga de análisis'] : []),
+    ];
+    if (together.length > 1)
+      sentences.push(
+        `En n = ${maximum.users} coinciden ${together.slice(0, -1).join(', ')} y ${together.at(-1)}.`,
+      );
+    if (current && !sharedLoad)
+      sentences.push(
+        `La carga de análisis n = ${current.users} queda junto al máximo y no se marca aparte.`,
+      );
+    if (next)
+      sentences.push(
+        `El usuario m + 1 = ${next.users} queda junto al máximo; se distingue en la verificación del máximo entero.`,
+      );
+  }
+  return {
+    visible,
+    merged,
+    note: sentences.length ? sentences.join(' ') : null,
+    maximumLabel: sharedLoad ? 'Máximo entero m y carga de análisis' : 'Máximo entero m',
+  };
+}
+
+/** Leyenda del laboratorio coherente con los marcadores realmente dibujados. */
+export function layoutLegend(
+  figure: ResponseFigure,
+  layout: MarkerLayout,
+): OptimizationLegendItem[] {
+  const hidden = new Set(layout.merged.map((point) => point.role));
+  return figure.legend
+    .filter(
+      (item) =>
+        !(item.marker === 'next' && hidden.has('next')) &&
+        !(item.marker === 'current' && hidden.has('current')),
+    )
+    .map((item) => (item.marker === 'maximum' ? { ...item, label: layout.maximumLabel } : item));
+}

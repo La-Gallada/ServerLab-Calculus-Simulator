@@ -219,7 +219,15 @@ describe('coherencia con el motor', () => {
     expect(built.chart.markers.find((m) => m.shape === 'circle')?.x).toBe(
       solution.maximumIntegerUsers,
     );
-    expect(built.chart.markers.some((m) => m.shape === 'square')).toBe(
+    // El usuario m + 1 se dibuja si se distingue del máximo; si no, se explica en una nota.
+    const drawn = built.chart.markers.some((m) => m.shape === 'square');
+    const explained = built.notes.some((note) =>
+      note.includes(`m + 1 = ${solution.maximumIntegerUsers + 1} queda junto al máximo`),
+    );
+    expect([drawn, explained].filter(Boolean)).toHaveLength(
+      solution.responseAtNextUserMs === undefined ? 0 : 1,
+    );
+    expect(built.table.rows.some((row) => String(row[4]).includes('siguiente usuario'))).toBe(
       solution.responseAtNextUserMs !== undefined,
     );
     expect(Math.max(...numbers(built.table, 0))).toBeLessThan(1000);

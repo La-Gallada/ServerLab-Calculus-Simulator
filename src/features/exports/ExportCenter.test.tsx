@@ -125,7 +125,12 @@ describe('exportación desde un laboratorio', () => {
       target: { value: '12' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Exportar gráfica principal' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Tasa de transferencia' });
+    // El panel se descarga de forma diferida y puede tardar con la suite en paralelo.
+    const dialog = await screen.findByRole(
+      'dialog',
+      { name: 'Tasa de transferencia' },
+      { timeout: 4000 },
+    );
     expect(within(dialog).getByLabelText('Selección activa')).toHaveTextContent(
       'serverlab-tasa-transferencia-0-12s.png',
     );

@@ -77,7 +77,7 @@ Los estados iniciales salen de `mathModelConfig.controls`; los rangos de Optimiz
 
 1. `npm run typecheck`, `lint`, `format:check`, `test:run`, `build`, `test:e2e`.
 2. Revisar visualmente las 20 figuras y cada laboratorio.
-3. Regenerar el paquete académico (`ACADEMIC_PACKAGE=1`) y revisar su selección e interpretaciones en `tests/e2e/academic-package.spec.ts`.
+3. Regenerar el material de `docs/academic-delivery/` desde el centro de exportaciones y revisar selección, interpretaciones y manifiesto.
 4. Actualizar el guion de exposición y las guías.
 5. Cambiar `status` y quitar «provisional» **sólo** con la confirmación del grupo; los textos que lo declaran están en la interfaz, las figuras y las fichas.
 6. Reemplazar las figuras ya insertadas en el documento: las anteriores quedan obsoletas. Las capturas de `docs/evidence/` son históricas y no se modifican.

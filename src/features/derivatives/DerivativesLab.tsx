@@ -22,6 +22,7 @@ import {
   Legend,
   Line,
   LineChart,
+  ReferenceDot,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -29,7 +30,7 @@ import {
   YAxis,
 } from 'recharts';
 
-import { tangentWindow } from './derivativeWindow';
+import { tangentEquation, tangentFrame, tangentWindow } from './derivativeWindow';
 import { ExportButton } from '../exports/ExportButton';
 
 type ChartMode = 'tangent' | 'first' | 'second';
@@ -70,13 +71,13 @@ export function DerivativesLab() {
   const increment = discreteResponseIncrement(users);
   const tangent = tangentLine(users);
   const responseData = useMemo(() => {
-    const { curveStart, curveEnd } = tangentWindow(users);
-    const result = responseCurve(curveStart, curveEnd, 120);
+    const { start, end } = tangentWindow(users);
+    const result = responseCurve(start, end, 121);
     return result.ok ? result.value : [];
   }, [users]);
   const tangentData = useMemo(() => {
-    const { tangentStart, tangentEnd } = tangentWindow(users);
-    const result = tangentCurve(users, tangentStart, tangentEnd, 25);
+    const { start, end } = tangentWindow(users);
+    const result = tangentCurve(users, start, end, 121);
     return result.ok
       ? result.value.map((point) => ({
           users: point.users,
@@ -115,6 +116,13 @@ export function DerivativesLab() {
           value: point.value,
         }));
   const dataKey = mode === 'tangent' ? 'responseMs' : 'value';
+  const isTangent = mode === 'tangent';
+  const { start, end } = tangentWindow(users);
+  const equation = tangentEquation(users, r.value, first.value);
+  const frame = tangentFrame(
+    users,
+    [...responseData, ...tangentData].map((point) => point.responseMs),
+  );
   const title =
     mode === 'tangent'
       ? 'Función y recta tangente'
@@ -124,7 +132,7 @@ export function DerivativesLab() {
   const unit = mode === 'tangent' ? 'ms' : mode === 'first' ? 'ms/usuario' : 'ms/usuario²';
   const visibleFormula =
     mode === 'tangent'
-      ? `y \\approx ${format(r.value, 3)} + ${format(first.value, 3)}(n-${users})`
+      ? equation.tex
       : mode === 'first'
         ? `R'(n) = \\frac{${k * c}}{(${c}-n)^2}`
         : `R''(n) = \\frac{${2 * k * c}}{(${c}-n)^3}`;
@@ -258,7 +266,12 @@ export function DerivativesLab() {
                 <XAxis
                   dataKey="users"
                   type="number"
-                  domain={[0, capacityUsers]}
+                  domain={isTangent ? frame.x.domain : [0, capacityUsers]}
+                  ticks={isTangent ? frame.x.ticks : undefined}
+                  allowDataOverflow={isTangent}
+                  // Separa el primer rótulo de la marca inferior del eje vertical.
+                  padding={isTangent ? { left: 14, right: 10 } : undefined}
+                  tickFormatter={(v) => format(Number(v), 2)}
                   label={{
                     value: 'Usuarios concurrentes (n)',
                     position: 'insideBottom',
@@ -269,7 +282,9 @@ export function DerivativesLab() {
                 <YAxis
                   dataKey={dataKey}
                   scale={mode === 'tangent' ? 'auto' : 'log'}
-                  domain={['auto', 'auto']}
+                  domain={isTangent ? frame.y.domain : ['auto', 'auto']}
+                  ticks={isTangent ? frame.y.ticks : undefined}
+                  allowDataOverflow={isTangent}
                   width={80}
                   tickFormatter={(v) => format(Number(v), Number(v) < 1 ? 2 : 0)}
                   label={{
@@ -291,36 +306,46 @@ export function DerivativesLab() {
                 />
                 <Legend verticalAlign="top" height={32} />
                 <ReferenceLine x={users} stroke="#f59e0b" strokeDasharray="5 4" />
-                {mode === 'tangent' && (
+                <Line
+                  dataKey={dataKey}
+                  name={mode === 'tangent' ? 'R(n)' : mode === 'first' ? 'R′(n)' : 'R″(n)'}
+                  stroke={mode === 'tangent' ? '#38bdf8' : '#8b5cf6'}
+                  strokeWidth={3.5}
+                  dot={false}
+                  type="linear"
+                  isAnimationActive={false}
+                />
+                {isTangent && (
                   <>
+                    {/* Se dibuja después para que el trazo discontinuo quede sobre la curva. */}
                     <Line
                       data={tangentData}
                       dataKey="responseMs"
                       name="Recta tangente"
                       stroke="#f59e0b"
                       strokeWidth={2.5}
+                      strokeDasharray="9 6"
                       dot={false}
                       type="linear"
                       isAnimationActive={false}
                     />
-                    <ReferenceLine y={r.value} stroke="#f59e0b" strokeDasharray="2 4" />
+                    <ReferenceDot
+                      className="tangent-point"
+                      x={users}
+                      y={r.value}
+                      r={7}
+                      fill="none"
+                      stroke="#f8fafc"
+                      strokeWidth={2.5}
+                    />
                   </>
                 )}
-                <Line
-                  dataKey={dataKey}
-                  name={mode === 'tangent' ? 'R(n)' : mode === 'first' ? 'R′(n)' : 'R″(n)'}
-                  stroke={mode === 'tangent' ? '#38bdf8' : '#8b5cf6'}
-                  strokeWidth={3}
-                  dot={false}
-                  type="linear"
-                  isAnimationActive={false}
-                />
               </LineChart>
             </ResponsiveContainer>
           </div>
           <p className="chart-note">
             {mode === 'tangent'
-              ? 'La recta ámbar coincide con R(n) en el punto seleccionado y sólo aproxima la curva localmente.'
+              ? `Punto de tangencia (${format(users, 0)}; ${format(r.value, 3)} ms) marcado con un círculo. Recta tangente (ámbar discontinua): ${equation.text}. Vista ampliada de ${format(start, 3)} a ${format(end, 3)} usuarios; aproxima la curva sólo cerca del punto.`
               : mode === 'first'
                 ? 'Escala logarítmica: R′(n) es positiva y aumenta al acercarse a la capacidad.'
                 : 'Escala logarítmica: R″(n) es positiva; R(n) es convexa en todo el dominio.'}

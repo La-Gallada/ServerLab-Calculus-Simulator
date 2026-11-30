@@ -1,7 +1,6 @@
 /**
- * Genera el paquete académico provisional con el exportador de la aplicación.
- * Sólo escribe en `docs/academic-delivery` con `ACADEMIC_PACKAGE=1`; en cualquier
- * otra ejecución escribe en `test-results/` y actúa como prueba de integridad.
+ * Prueba de integridad de la exportación en lote. Escribe sólo en `test-results/`:
+ * el material versionado de `docs/academic-delivery` no se modifica desde aquí.
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
@@ -9,10 +8,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { createZip, type ZipEntry } from '../../src/export/zip';
 import { resolveFigure } from '../../src/export/registry';
 
-const target =
-  process.env.ACADEMIC_PACKAGE === '1'
-    ? 'docs/academic-delivery'
-    : 'test-results/academic-delivery';
+const target = 'test-results/academic-delivery';
 const zipName = 'serverlab-grupo4-paquete-academico-provisional.zip';
 const site = 'https://serverlab-calculus-simulator.pages.dev/';
 

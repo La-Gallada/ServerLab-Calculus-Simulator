@@ -15,7 +15,7 @@ import { formatters } from '../../math';
 import { axisColor, gridColor, tickStyle, tooltipStyle } from './chartTheme';
 import { HatchPattern, PointShape } from './chartMarks';
 import { formatNumber } from './optimizationFormat';
-import type { ResponseFigure } from './optimizationFigures';
+import { layoutMarkers, type ResponseFigure } from './optimizationFigures';
 
 /** Anchura mínima (en usuarios) para rotular una región dentro del gráfico. */
 const labelWidth = 22;
@@ -161,7 +161,7 @@ export function ResponseRegionChart({
               }}
             />
           )}
-          {figure.points.map((point) => (
+          {layoutMarkers(figure, ceiling).visible.map((point) => (
             <ReferenceDot
               key={point.role}
               x={point.users}

@@ -87,6 +87,17 @@ export function Dashboard() {
     );
     return result.ok ? result.value : [];
   }, [input.transferTimeSeconds]);
+  // Décadas que contienen a R′ en todo el dominio operativo.
+  const derivativeAxis = useMemo(() => {
+    const values = derivativeSeries.map((point) => point.value);
+    const low = Math.floor(Math.log10(Math.min(...values)));
+    const high = Math.ceil(Math.log10(Math.max(...values)));
+    const ticks = Array.from({ length: high - low + 1 }, (_, i) => Number(`1e${low + i}`));
+    return {
+      domain: [ticks[0], ticks[ticks.length - 1]] as [number, number],
+      ticks: ticks.filter((_, i) => i % 2 === 1),
+    };
+  }, [derivativeSeries]);
   if (!snapshot)
     return <p role="alert">No fue posible calcular la simulación con las entradas actuales.</p>;
   const withinObjective = snapshot.meetsResponseObjective;
@@ -320,34 +331,58 @@ export function Dashboard() {
         <Card className="chart-card">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">R′(n) · ms/usuario</p>
+              <p className="eyebrow">R′(n) · ms/usuario · escala logarítmica</p>
               <h2>Tasa de cambio</h2>
             </div>
             <Link to="/derivadas">Ver Derivadas</Link>
           </div>
           <div className="mini-chart">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={derivativeSeries}>
+              <AreaChart data={derivativeSeries} margin={{ top: 6, right: 12, left: 2, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,.14)" />
-                <XAxis dataKey="users" />
-                <YAxis tickFormatter={(value) => `${Math.round(value)}`} width={45} />
-                <Tooltip formatter={(value) => formatters.millisecondsPerUser(Number(value))} />
+                <XAxis
+                  dataKey="users"
+                  type="number"
+                  domain={[0, capacityUsers]}
+                  ticks={[0, 0.25, 0.5, 0.75, 1].map((fraction) => fraction * capacityUsers)}
+                />
+                <YAxis
+                  scale="log"
+                  domain={derivativeAxis.domain}
+                  ticks={derivativeAxis.ticks}
+                  allowDataOverflow
+                  tickFormatter={(value) =>
+                    new Intl.NumberFormat('es-CR', { maximumFractionDigits: 1 }).format(
+                      Number(value),
+                    )
+                  }
+                  width={70}
+                />
+                <Tooltip
+                  formatter={(value) => formatters.millisecondsPerUser(Number(value))}
+                  labelFormatter={(value) => `n = ${value}`}
+                />
                 <Area
-                  type="monotone"
+                  type="linear"
                   dataKey="value"
                   name="R′(n)"
                   stroke="#8b5cf6"
+                  strokeWidth={2}
                   fill="rgba(139,92,246,.32)"
+                  baseValue={derivativeAxis.domain[0]}
                   isAnimationActive={false}
                 />
                 <ReferenceLine x={input.concurrentUsers} stroke="#38bdf8" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
-          <p>La derivada expresa la tasa instantánea de crecimiento en la extensión continua.</p>
+          <p>
+            Escala vertical logarítmica: cada división multiplica la tasa. La línea azul marca la
+            carga actual.
+          </p>
           <ExportButton
             figureId="derivatives-first"
-            values={{ users: input.concurrentUsers, scale: 'linear' }}
+            values={{ users: input.concurrentUsers, scale: 'log' }}
             label="Exportar derivada"
           />
         </Card>

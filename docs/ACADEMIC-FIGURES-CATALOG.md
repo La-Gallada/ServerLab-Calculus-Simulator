@@ -30,4 +30,6 @@ Veinte representaciones disponibles en `/#/exportaciones` (modelo M11). El orden
 - `optimization-scenario-500` coincide con la región factible con sus parámetros iniciales; no conviene incluir ambas.
 - Las figuras por flujo usan los mismos ejes de tiempo; revisar la escala vertical al compararlas.
 - En la capacidad el eje vertical es logarítmico; en continuidad, carga inicial y verificación entera no comienza en cero.
-- La selección para el documento se hará con el paquete definitivo, todavía no generado. Los archivos de [academic-delivery](academic-delivery/README.md) y las muestras de M08 son del modelo anterior.
+- La selección para el documento y los archivos están en [academic-delivery](academic-delivery/README.md). Las muestras de M08 son del modelo anterior.
+- La recta tangente usa una ventana adaptativa alrededor del punto: para n = 500, de 350 a 650 usuarios.
+- En la región factible, el usuario siguiente y la carga de análisis se omiten cuando quedarían sobre el máximo; la figura lo explica.

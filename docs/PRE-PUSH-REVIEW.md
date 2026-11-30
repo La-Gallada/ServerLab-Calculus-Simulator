@@ -50,6 +50,11 @@ La retirada de las copias fue por tamaño, no para ocultar su origen: no se elim
 - El material de trabajo local (`tmp/` y el ZIP de traspaso) incluye el documento del grupo con **nombres de integrantes**. Git lo ignora y no forma parte del commit; no compartirlo ni forzar su inclusión.
 - PR-8 sigue vigente: `docs/academic-delivery/` corresponde al modelo anterior y ahora lo declara.
 
+## M11.1
+
+- M11 (`81d9c43`) está publicado. El commit de M11.1 es local: publicarlo actualiza las gráficas del sitio y publica en el repositorio el material académico regenerado (PR-8).
+- El material anterior de `docs/academic-delivery/` se sustituyó. No se versionan capturas del paquete, ZIP ni documentos del grupo.
+
 ## Resueltos
 
 - PR-6: las rutas locales de `AUDIT-00` se retiraron antes del primer commit.

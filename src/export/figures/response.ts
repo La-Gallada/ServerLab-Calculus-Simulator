@@ -63,7 +63,7 @@ export const dashboardResponse: FigureDefinition = {
       label: 'Escala gráfica',
       kind: 'select',
       options: [
-        { value: 'focus', label: 'Carga habitual (0 a 80)' },
+        { value: 'focus', label: `Carga habitual (0 a ${responseViews.focus.end})` },
         { value: 'full', label: `Dominio operativo (0 a ${lastUser()})` },
       ],
       default: 'focus',

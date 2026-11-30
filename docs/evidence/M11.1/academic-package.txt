@@ -1,0 +1,17 @@
+Control del ZIP ServerLab-Grupo4-Paquete-Academico-M11-Final.zip (no versionado):
+{
+  "entries": 125,
+  "capturas": 19,
+  "png": 20,
+  "svg": 20,
+  "csv": 40,
+  "fichas": 20,
+  "qr": 2,
+  "documentos": 4,
+  "imagenesDecodificadas": 61,
+  "bytesZip": 20308317,
+  "sha256": "14e86ce318f83edf90072365e558d7d8727b56fbf6dc83cc2c49d51a9e176e76",
+  "problems": []
+}
+
+SVG de la suite final comparados con los versionados: 12 idénticos, 0 distintos.
