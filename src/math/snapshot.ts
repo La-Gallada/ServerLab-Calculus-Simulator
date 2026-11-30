@@ -18,8 +18,10 @@ export function simulationSnapshot(
 ): MathResult<SimulationSnapshot> {
   const response = operationalResponseTime(input.concurrentUsers, config);
   const derivative = firstDerivative(input.concurrentUsers, config);
-  const rate = transferRate(input.transferTimeSeconds, config);
-  const data = accumulatedData(input.transferTimeSeconds, config);
+  const rate = transferRate(input.transferTimeSeconds, config, 'total');
+  const data = accumulatedData(input.transferTimeSeconds, config, 'total');
+  const inbound = accumulatedData(input.transferTimeSeconds, config, 'inbound');
+  const outbound = accumulatedData(input.transferTimeSeconds, config, 'outbound');
   const interval = transferredData(
     input.integrationStartSeconds,
     input.integrationEndSeconds,
@@ -30,6 +32,8 @@ export function simulationSnapshot(
   if (!derivative.ok) return derivative;
   if (!rate.ok) return rate;
   if (!data.ok) return data;
+  if (!inbound.ok) return inbound;
+  if (!outbound.ok) return outbound;
   if (!interval.ok) return interval;
   if (!threshold.ok) return threshold;
   const optimization = optimizeResponseThreshold(input.thresholdMs, config);
@@ -39,6 +43,8 @@ export function simulationSnapshot(
     firstDerivativeMsPerUser: derivative.value,
     transferRateMBps: rate.value,
     transferredDataMB: data.value,
+    inboundTransferredDataMB: inbound.value,
+    outboundTransferredDataMB: outbound.value,
     optimization,
     meetsResponseObjective: response.value <= input.thresholdMs,
   });

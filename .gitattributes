@@ -17,3 +17,6 @@
 
 # Los CSV exportados conservan sus finales de línea originales (CRLF).
 docs/academic-delivery/csv/*.csv -text
+
+# Muestras de M11: se conservan los bytes generados (CSV con CRLF).
+docs/evidence/M11/generated/** -text

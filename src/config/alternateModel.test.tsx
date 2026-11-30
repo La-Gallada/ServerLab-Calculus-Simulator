@@ -18,6 +18,7 @@ vi.mock('./model', async (original) => {
       transfer: { ...base.transfer, maximumTimeSeconds: 18 },
       controls: {
         ...base.controls,
+        initialConcurrentUsers: 60,
         initialTransferTimeSeconds: 18,
         initialIntegrationEndSeconds: 18,
       },

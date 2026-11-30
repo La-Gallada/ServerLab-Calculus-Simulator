@@ -74,7 +74,7 @@ const selection: Selection[] = [
     tier: 'Complementaria',
     presentation: false,
     interpretation:
-      'El área bajo la tasa en todo el intervalo es el volumen total de datos transferidos. Las unidades pasan de MB/s a MB.',
+      'El área bajo la tasa entre 0 y 30 s es el volumen transferido en ese periodo. Las unidades pasan de MB/s a MB.',
   },
   {
     id: 'integrals-example-10-20',
@@ -114,7 +114,10 @@ const selection: Selection[] = [
 ];
 
 const redundant = [
-  ['integrals-rate-area', 'Con sus parámetros iniciales coincide con la integral de 0 a 30 s.'],
+  [
+    'integrals-rate-area',
+    'No está en esta selección; se revisará al preparar el paquete definitivo.',
+  ],
   [
     'optimization-scenario-500',
     'Con sus parámetros iniciales coincide con la región factible de 500 ms.',

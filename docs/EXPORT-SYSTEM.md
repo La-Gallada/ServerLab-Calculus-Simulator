@@ -81,7 +81,7 @@ Los archivos se llaman `serverlab-<descripción>[-tema-oscuro|-regional].<ext>`,
 
 ## Paquete de figuras (opcional)
 
-El centro genera un ZIP sin compresión con PNG, SVG, CSV estándar y ficha de las 15 figuras (60 archivos), con parámetros iniciales y el tema y resolución elegidos. Se implementó un escritor «store» propio para no añadir dependencias.
+El centro genera un ZIP sin compresión con PNG, SVG, CSV estándar y ficha de las 20 figuras (80 archivos), con parámetros iniciales y el tema y resolución elegidos. Se implementó un escritor «store» propio para no añadir dependencias.
 
 ## Compatibilidad
 

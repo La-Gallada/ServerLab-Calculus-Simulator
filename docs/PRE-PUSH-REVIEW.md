@@ -44,6 +44,12 @@ Las dependencias de producción declaran licencias MIT, ISC y BSD-3-Clause. M10 
 
 La retirada de las copias fue por tamaño, no para ocultar su origen: no se eliminaron originales ni metadatos. Conviene confirmar la política del curso y declarar el uso de IA como corresponda.
 
+## M11
+
+- Al cerrar M11, `origin/main` estaba en `5e345b7` (M10). Publicar M11 cambia el modelo matemático visible en el sitio.
+- El material de trabajo local (`tmp/` y el ZIP de traspaso) incluye el documento del grupo con **nombres de integrantes**. Git lo ignora y no forma parte del commit; no compartirlo ni forzar su inclusión.
+- PR-8 sigue vigente: `docs/academic-delivery/` corresponde al modelo anterior y ahora lo declara.
+
 ## Resueltos
 
 - PR-6: las rutas locales de `AUDIT-00` se retiraron antes del primer commit.

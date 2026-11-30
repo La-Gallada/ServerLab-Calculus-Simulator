@@ -14,7 +14,9 @@
 | M09  | Auditoría                     | Completado: auditoría con hallazgos clasificados, optimizador corregido, carga diferida, accesibilidad, reproducibilidad, iconos y revisiones de seguridad y privacidad.                           |
 | M10  | Preparación de producción     | Encabezados evaluados, assets publicables depurados, metadatos, guías académica, de exposición, de actualización y de publicación, paquete provisional y validación final; sin despliegue ni push. |
 
-Después de M10 no hay hitos autorizados. Pendientes fuera de hito: confirmación del modelo por el grupo, publicación y verificación en producción, pruebas en Firefox y WebKit y entrega académica definitiva.
+M11 (alineación matemática con el modelo del Grupo #4), autorizado después, está completado: configuración y motor, tres flujos de transferencia, continuidad en n = 500, 20 figuras, pruebas y evidencia.
+
+Después de M11 no hay hitos autorizados. Pendientes fuera de hito: confirmación del modelo por el grupo, publicación y verificación en producción, pruebas en Firefox y WebKit y entrega académica definitiva.
 
 Secuencia obligatoria: no iniciar un hito hasta cumplir el criterio del anterior, salvo autorización explícita del usuario.
 

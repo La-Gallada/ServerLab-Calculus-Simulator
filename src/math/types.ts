@@ -27,6 +27,7 @@ export interface TransferPoint {
   rateMBps: number;
   accumulatedMB: number;
 }
+export type TransferFlow = 'inbound' | 'outbound' | 'total';
 export interface TangentLine {
   atUsers: number;
   responseMs: number;
@@ -65,6 +66,8 @@ export interface SimulationSnapshot {
   firstDerivativeMsPerUser: number;
   transferRateMBps: number;
   transferredDataMB: number;
+  inboundTransferredDataMB: number;
+  outboundTransferredDataMB: number;
   optimization: OptimizationResult;
   meetsResponseObjective: boolean;
 }

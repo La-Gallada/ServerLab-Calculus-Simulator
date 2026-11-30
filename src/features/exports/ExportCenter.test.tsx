@@ -24,11 +24,11 @@ describe('centro de exportaciones', () => {
     window.location.hash = '#/';
   });
 
-  it('se alcanza desde el menú y muestra las 15 figuras', async () => {
+  it('se alcanza desde el menú y muestra las 20 figuras', async () => {
     open('#/');
     fireEvent.click(screen.getByRole('link', { name: 'Exportaciones' }));
     await heading();
-    expect(catalog().getAllByRole('button')).toHaveLength(15);
+    expect(catalog().getAllByRole('button')).toHaveLength(20);
     expect(screen.getByRole('radio', { name: /Académico/ })).toBeChecked();
     expect(screen.getByRole('radio', { name: /PNG/ })).toBeChecked();
     expect(screen.getByRole('combobox', { name: 'Resolución PNG' })).toHaveValue('high');
@@ -39,12 +39,12 @@ describe('centro de exportaciones', () => {
     open();
     await heading();
     fireEvent.click(screen.getByRole('button', { name: 'Integrales' }));
-    expect(catalog().getAllByRole('button')).toHaveLength(4);
+    expect(catalog().getAllByRole('button')).toHaveLength(8);
     expect(previewSvg()).toContain('data-figure-id="integrals-rate-area"');
     fireEvent.click(screen.getByRole('button', { name: 'Optimización' }));
     expect(catalog().getAllByRole('button')).toHaveLength(5);
     fireEvent.click(screen.getByRole('button', { name: 'Todas' }));
-    expect(catalog().getAllByRole('button')).toHaveLength(15);
+    expect(catalog().getAllByRole('button')).toHaveLength(20);
   });
 
   it('aplica parámetros al confirmar y rechaza intervalos invertidos', async () => {
@@ -53,7 +53,7 @@ describe('centro de exportaciones', () => {
     select(/^Integrales\s*Tasa de transferencia/);
     const upper = field(/Límite superior b/);
     fireEvent.change(upper, { target: { value: '2' } });
-    expect(record().value).toContain('Límite superior b: 30 s');
+    expect(record().value).toContain('Límite superior b: 60 s');
     fireEvent.change(upper, { target: { value: '20' } });
     fireEvent.keyDown(upper, { key: 'Enter' });
     expect(record().value).toContain('Límite superior b: 20 s');
@@ -76,7 +76,7 @@ describe('centro de exportaciones', () => {
       'serverlab-tiempo-respuesta-n40.png',
     );
     fireEvent.click(screen.getByRole('button', { name: 'Restablecer parámetros' }));
-    expect(field(/Carga operativa/)).toHaveValue('65');
+    expect(field(/Carga operativa/)).toHaveValue('500');
   });
 
   it('cambia tema, formato y variante CSV', async () => {
@@ -90,7 +90,7 @@ describe('centro de exportaciones', () => {
       target: { value: 'regional' },
     });
     expect(screen.getByLabelText('Selección activa')).toHaveTextContent(
-      'serverlab-tiempo-respuesta-n65-regional.csv',
+      'serverlab-tiempo-respuesta-n500-regional.csv',
     );
     expect(screen.getByRole('button', { name: 'Descargar CSV' })).toBeEnabled();
   });
@@ -110,7 +110,7 @@ describe('centro de exportaciones', () => {
     });
     fireEvent.click(screen.getByRole('link', { name: 'Exportaciones' }));
     await heading();
-    expect(field(/Carga operativa/)).toHaveValue('65');
+    expect(field(/Carga operativa/)).toHaveValue('500');
     fireEvent.change(field(/Carga operativa/), { target: { value: '90' } });
     fireEvent.blur(field(/Carga operativa/));
     fireEvent.click(screen.getByRole('link', { name: 'Ir al Dashboard' }));

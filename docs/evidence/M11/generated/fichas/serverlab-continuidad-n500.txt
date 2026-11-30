@@ -1,0 +1,19 @@
+Título: Continuidad de R(n) en n = 500 usuarios
+Descripción: Aproximación bilateral y valor de R(n) en el escenario académico de 500 usuarios.
+Variables y unidades:
+- n: usuarios concurrentes (usuarios)
+- R(n): tiempo de respuesta (ms)
+Parámetros utilizados:
+- Distancia bilateral: 0,1 usuarios
+Dominio: Extensión continua 0 ≤ n < 1000; la operación usa enteros de 0 a 999. n = 1000 no se evalúa.
+Modelo matemático:
+- R(n) = 100 + 400n/(1000 − n), con 0 ≤ n < 1000 (ms)
+- lím n→500 R(n) = R(500) = 500 ms
+Identificador del modelo: serverlab-group4-response-transfer-v2
+Versión del modelo: group4-alignment-2026-11 (provisional)
+Escala gráfica: Lineal en ambos ejes.
+Resumen: Los límites por ambos lados y el valor de la función coinciden en 500 ms; R es continua en n = 500.
+
+Nota. Elaboración propia del Grupo #4 mediante ServerLab, a partir del modelo matemático hipotético del proyecto de investigación.
+Autoría: Desarrollado por el Grupo #4. Proyecto de Investigación de Cálculo I. Ingeniería en Sistemas. Universidad Latina de Costa Rica. III Cuatrimestre, 2026.
+Aclaración: los valores provienen de un modelo hipotético y provisional; no son mediciones de un servidor real.

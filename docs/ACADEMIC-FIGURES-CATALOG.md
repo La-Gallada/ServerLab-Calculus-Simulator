@@ -1,33 +1,33 @@
 # Catálogo de figuras académicas
 
-Quince representaciones disponibles en `/#/exportaciones`. El orden y la columna «#» sirven sólo como índice; la numeración del documento se decide aparte. Los archivos mostrados corresponden a los parámetros iniciales.
+Veinte representaciones disponibles en `/#/exportaciones` (modelo M11). El orden y la columna «#» sirven sólo como índice; la numeración del documento se decide aparte. Títulos y archivos corresponden a los parámetros iniciales.
 
-| #   | Módulo       | Identificador                       | Representación                 | Parámetros        | Archivo base                             |
-| --- | ------------ | ----------------------------------- | ------------------------------ | ----------------- | ---------------------------------------- |
-| 1   | Dashboard    | `dashboard-response-time`           | Respuesta según usuarios       | n, umbral, escala | `serverlab-tiempo-respuesta-n65`         |
-| 2   | Límites      | `limits-zero-approach`              | Aproximación a 0⁺              | distancia         | `serverlab-limite-carga-inicial`         |
-| 3   | Límites      | `limits-capacity-approach`          | Aproximación a 100⁻ (log.)     | distancia         | `serverlab-limite-capacidad`             |
-| 4   | Derivadas    | `derivatives-tangent`               | R(n) y recta tangente          | punto             | `serverlab-recta-tangente-n65`           |
-| 5   | Derivadas    | `derivatives-first`                 | R′(n), ms/usuario              | punto, escala     | `serverlab-primera-derivada`             |
-| 6   | Derivadas    | `derivatives-second`                | R″(n), ms/usuario²             | punto, escala     | `serverlab-segunda-derivada`             |
-| 7   | Integrales   | `integrals-rate-area`               | T(t) y área                    | a, b              | `serverlab-tasa-transferencia-0-30s`     |
-| 8   | Integrales   | `integrals-accumulated-data`        | A(t) y diferencia              | a, b              | `serverlab-datos-acumulados-0-30s`       |
-| 9   | Integrales   | `integrals-example-0-30`            | Integral de 0 a 30 s           | fijos             | `serverlab-integral-0-30s`               |
-| 10  | Integrales   | `integrals-example-10-20`           | Integral de 10 a 20 s          | fijos             | `serverlab-integral-10-20s`              |
-| 11  | Optimización | `optimization-response-region`      | Región factible                | L, n, escala      | `serverlab-optimizacion-500ms`           |
-| 12  | Optimización | `optimization-integer-verification` | Verificación del máximo entero | L                 | `serverlab-verificacion-entera-500ms`    |
-| 13  | Optimización | `optimization-threshold-capacity`   | Umbral frente a capacidad      | L                 | `serverlab-capacidad-segun-umbral`       |
-| 14  | Optimización | `optimization-scenario-300`         | Escenario de 300 ms            | n, escala         | `serverlab-optimizacion-escenario-300ms` |
-| 15  | Optimización | `optimization-scenario-500`         | Escenario de 500 ms            | n, escala         | `serverlab-optimizacion-escenario-500ms` |
+| #   | Módulo       | Identificador                       | Representación                                                                             | Parámetros                                                   | Archivo base                             |
+| --- | ------------ | ----------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------ | ---------------------------------------- |
+| 1   | Dashboard    | `dashboard-response-time`           | Tiempo de respuesta del servidor según la cantidad de usuarios concurrentes                | Carga operativa (n), Umbral de respuesta, Escala gráfica     | `serverlab-tiempo-respuesta-n500`        |
+| 2   | Límites      | `limits-zero-approach`              | Límite del tiempo de respuesta cuando la carga se aproxima a cero por la derecha           | Distancia de aproximación                                    | `serverlab-limite-carga-inicial`         |
+| 3   | Límites      | `limits-capacity-approach`          | Límite del tiempo de respuesta cuando la carga se aproxima a la capacidad por la izquierda | Distancia de aproximación                                    | `serverlab-limite-capacidad`             |
+| 4   | Límites      | `limits-continuity-500`             | Continuidad de R(n) en n = 500 usuarios                                                    | Distancia de aproximación                                    | `serverlab-continuidad-n500`             |
+| 5   | Derivadas    | `derivatives-tangent`               | Tiempo de respuesta y recta tangente en n = 500                                            | Punto de tangencia (n)                                       | `serverlab-recta-tangente-n500`          |
+| 6   | Derivadas    | `derivatives-first`                 | Primera derivada del tiempo de respuesta, R′(n)                                            | Punto marcado (n), Escala gráfica                            | `serverlab-primera-derivada`             |
+| 7   | Derivadas    | `derivatives-second`                | Segunda derivada del tiempo de respuesta, R″(n)                                            | Punto marcado (n), Escala gráfica                            | `serverlab-segunda-derivada`             |
+| 8   | Integrales   | `integrals-rate-area`               | Tasa total y área bajo la curva en [0 s; 60 s]                                             | Límite inferior a, Límite superior b                         | `serverlab-tasa-transferencia-0-60s`     |
+| 9   | Integrales   | `integrals-inbound-rate`            | Tasa de entrada y área bajo la curva en [0 s; 60 s]                                        | Límite inferior a, Límite superior b                         | `serverlab-tasa-entrada-0-60s`           |
+| 10  | Integrales   | `integrals-outbound-rate`           | Tasa de salida y área bajo la curva en [0 s; 60 s]                                         | Límite inferior a, Límite superior b                         | `serverlab-tasa-salida-0-60s`            |
+| 11  | Integrales   | `integrals-accumulated-data`        | Datos acumulados totales en [0 s; 60 s]                                                    | Límite inferior a, Límite superior b                         | `serverlab-datos-acumulados-0-60s`       |
+| 12  | Integrales   | `integrals-inbound-accumulated`     | Datos acumulados recibidos en [0 s; 60 s]                                                  | Límite inferior a, Límite superior b                         | `serverlab-acumulado-entrada-0-60s`      |
+| 13  | Integrales   | `integrals-outbound-accumulated`    | Datos acumulados enviados en [0 s; 60 s]                                                   | Límite inferior a, Límite superior b                         | `serverlab-acumulado-salida-0-60s`       |
+| 14  | Integrales   | `integrals-example-0-30`            | Tasa total y área bajo la curva en [0 s; 30 s]                                             | fijos                                                        | `serverlab-integral-0-30s`               |
+| 15  | Integrales   | `integrals-example-10-20`           | Tasa total y área bajo la curva en [10 s; 20 s]                                            | fijos                                                        | `serverlab-integral-10-20s`              |
+| 16  | Optimización | `optimization-response-region`      | Tiempo de respuesta y región factible para un máximo de 500 ms                             | Umbral de respuesta L, Carga de análisis (n), Escala gráfica | `serverlab-optimizacion-500ms`           |
+| 17  | Optimización | `optimization-integer-verification` | Verificación del máximo entero para un máximo de 500 ms                                    | Umbral de respuesta L                                        | `serverlab-verificacion-entera-500ms`    |
+| 18  | Optimización | `optimization-threshold-capacity`   | Relación entre el umbral de respuesta y la capacidad operativa máxima                      | Umbral de respuesta L                                        | `serverlab-capacidad-segun-umbral`       |
+| 19  | Optimización | `optimization-scenario-300`         | Tiempo de respuesta y región factible para un máximo de 300 ms                             | Carga de análisis (n), Escala gráfica                        | `serverlab-optimizacion-escenario-300ms` |
+| 20  | Optimización | `optimization-scenario-500`         | Tiempo de respuesta y región factible para un máximo de 500 ms                             | Carga de análisis (n), Escala gráfica                        | `serverlab-optimizacion-escenario-500ms` |
 
 ## Observaciones de uso
 
-- Con los parámetros iniciales, la gráfica 9 coincide visualmente con la 7, y la 15 con la 11. No conviene incluir ambas de cada par en el documento.
-- En la 11, 14 y 15 la intersección, el máximo entero y el usuario siguiente quedan muy próximos; la 12 los muestra separados.
-- En la 13, la escalera entera y la frontera continua casi se superponen para umbrales bajos.
-- En la 3, el eje vertical es logarítmico; en la 2 y la 12 el eje vertical no comienza en cero.
-- La 1 en vista habitual muestra de 0 a 80 usuarios; una carga mayor se anota como fuera de vista.
-
-Muestras reales: [evidence/M08/generated](evidence/M08/generated).
-
-La selección recomendada para el documento está en la [guía de entrega académica](ACADEMIC-DELIVERY-GUIDE.md); las figuras actuales, con la nota de autoría del Grupo #4, en [academic-delivery](academic-delivery/README.md). Las muestras de M08 son históricas y conservan el texto anterior.
+- `optimization-scenario-500` coincide con la región factible con sus parámetros iniciales; no conviene incluir ambas.
+- Las figuras por flujo usan los mismos ejes de tiempo; revisar la escala vertical al compararlas.
+- En la capacidad el eje vertical es logarítmico; en continuidad, carga inicial y verificación entera no comienza en cero.
+- La selección para el documento se hará con el paquete definitivo, todavía no generado. Los archivos de [academic-delivery](academic-delivery/README.md) y las muestras de M08 son del modelo anterior.

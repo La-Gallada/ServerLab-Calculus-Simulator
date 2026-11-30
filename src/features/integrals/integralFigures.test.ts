@@ -12,23 +12,23 @@ function valueOf<T>(result: MathResult<T>): T {
 describe('valores de referencia de M06', () => {
   it.each([
     [0, 5, 0],
-    [5, 6, 27.5],
-    [10, 7, 60],
-    [15, 8, 97.5],
-    [20, 9, 140],
-    [25, 10, 187.5],
-    [30, 11, 240],
+    [5, 5.6, 26.5],
+    [10, 6.2, 56],
+    [15, 6.8, 88.5],
+    [20, 7.4, 124],
+    [25, 8, 162.5],
+    [30, 8.6, 204],
   ])('t = %s s', (seconds, rate, accumulated) => {
     expect(valueOf(transferRate(seconds))).toBeCloseTo(rate, 10);
     expect(valueOf(accumulatedData(seconds))).toBeCloseTo(accumulated, 10);
   });
 
   it.each([
-    [0, 30, 240],
-    [10, 20, 80],
-    [0, 10, 60],
-    [20, 30, 100],
-    [5, 15, 70],
+    [0, 30, 204],
+    [10, 20, 68],
+    [0, 10, 56],
+    [20, 30, 80],
+    [5, 15, 62],
     [15, 15, 0],
   ])('D(%s, %s)', (a, b, expected) => {
     expect(valueOf(transferredData(a, b))).toBeCloseTo(expected, 10);
@@ -41,7 +41,7 @@ describe('valores de referencia de M06', () => {
       [20, 30],
     ].reduce((sum, [a, b]) => sum + valueOf(transferredData(a, b)), 0);
     expect(parts).toBeCloseTo(valueOf(transferredData(0, 30)), 10);
-    const series = valueOf(integralSeries(0, 30));
+    const series = valueOf(integralSeries(0, 60));
     expect(series.every((point) => point.rateMBps > 0)).toBe(true);
     expect(
       series.every(
@@ -49,7 +49,7 @@ describe('valores de referencia de M06', () => {
       ),
     ).toBe(true);
     const h = 1e-4;
-    for (const t of [1, 7.25, 15, 29]) {
+    for (const t of [1, 7.25, 15, 59]) {
       const slope = (valueOf(accumulatedData(t + h)) - valueOf(accumulatedData(t - h))) / (2 * h);
       expect(slope).toBeCloseTo(valueOf(transferRate(t)), 5);
     }
@@ -60,7 +60,7 @@ describe('valores de referencia de M06', () => {
       ok: false,
       error: { code: 'inverted-interval' },
     });
-    expect(integralSeries(0, 31)).toMatchObject({ ok: false, error: { code: 'outside-domain' } });
+    expect(integralSeries(0, 61)).toMatchObject({ ok: false, error: { code: 'outside-domain' } });
     expect(integralSeries(-1, 10)).toMatchObject({ ok: false, error: { code: 'negative-value' } });
     expect(integralSeries(Number.NaN, 10)).toMatchObject({
       ok: false,
@@ -82,7 +82,7 @@ describe('series y figuras del laboratorio', () => {
         .every((point) => point.selectedRateMBps === null && point.selectedAccumulatedMB === null),
     ).toBe(true);
     expect(series[0].seconds).toBe(0);
-    expect(series.at(-1)?.seconds).toBe(30);
+    expect(series.at(-1)?.seconds).toBe(60);
   });
 
   it('mantiene la serie ordenada, sin duplicados y finita', () => {
@@ -129,7 +129,7 @@ describe('series y figuras del laboratorio', () => {
     expect(figures[0].yAxis.unit).toBe('MB/s');
     expect(figures[1].yAxis.unit).toBe('MB');
     expect(figures[3].interval).toEqual({ startSeconds: 10, endSeconds: 20 });
-    expect(figures[3].transferredMB).toBeCloseTo(80, 10);
+    expect(figures[3].transferredMB).toBeCloseTo(68, 10);
   });
 
   it('formatea LaTeX con coma decimal e identifica aproximaciones', () => {

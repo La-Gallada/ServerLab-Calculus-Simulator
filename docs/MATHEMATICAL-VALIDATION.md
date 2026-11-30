@@ -1,22 +1,19 @@
-# Validación matemática M02
+# Validación matemática
 
-Los resultados se verifican en `src/math/math.test.ts` contra el motor, usando tolerancias de punto flotante únicamente en afirmaciones decimales.
+Valores del modelo M11 (`serverlab-group4-response-transfer-v2`). Se comprueban en `src/math/` contra el motor, con tolerancias de punto flotante únicamente en afirmaciones decimales. Los valores del modelo anterior quedan en el historial de Git y en los informes de M02–M10.
 
-| Cálculo                          |                                    Resultado |
-| -------------------------------- | -------------------------------------------: |
-| R(0), R(25), R(50), R(65), R(99) | 100; 166.6666667; 300; 471.4285714; 19900 ms |
-| R'(0), R'(60), R'(65), R'(99)    |        2; 12.5; 16.3265306; 20000 ms/usuario |
-| R''(0), R''(50), R''(90)         |                   0.04; 0.32; 40 ms/usuario² |
-| ΔR(50)                           |                                 8.1632653 ms |
-| T(0), T(10), T(20), T(30)        |                             5; 7; 9; 11 MB/s |
-| A(0), A(10), A(20), A(30)        |                           0; 60; 140; 240 MB |
-| D(0,30), D(10,20), D(15,15)      |                                240; 80; 0 MB |
-| Optimización 300, 500, 1000 ms   |                          50, 66, 81 usuarios |
+| Cálculo                            | Resultado                            |
+| ---------------------------------- | ------------------------------------ |
+| R(0), R(499), R(500), R(501)       | 100; 498,403194; 500; 501,603206 ms  |
+| R(900), R(990), R(999)             | 3 700; 39 700; 399 700 ms            |
+| R′(0), R′(500), R′(900), R′(990)   | 0,4; 1,6; 40; 4 000 ms/usuario       |
+| R″(0), R″(500), R″(900), R″(990)   | 0,0008; 0,0064; 0,8; 800 ms/usuario² |
+| ΔR(500)                            | 1,603206 ms                          |
+| Entrada, salida y total en [0, 60] | 96; 420; 516 MB                      |
+| Total en [0, 30] y [10, 20]        | 204; 68 MB                           |
+| Máximo para 100, 300, 500 ms       | 0; 333; 500 usuarios                 |
+| Máximo para 1 000 y 399 700 ms     | 692; 999 usuarios                    |
 
-Para 500 ms, la intersección continua es 66.6666667 usuarios; la solución operativa es 66, con R(66)=488.2352941 ms, mientras R(67)=506.0606061 ms. Un usuario es discreto; 66.6666667 sólo representa la intersección continua del modelo.
+Para 500 ms la frontera continua es exactamente 500 y R(501) ≈ 501,603206 supera el umbral. Para 300 ms la frontera es ≈ 333,33 y la solución operativa es 333.
 
-Propiedades probadas: crecimiento de R, positividad y crecimiento de R', positividad de R'', coincidencia de tangente en el punto, A'(t)≈T(t), aditividad de integrales, vecinos de optimización y ausencia de puntos no finitos en curvas.
-
-## M09
-
-`src/math/optimization.test.ts` verifica los 100 umbrales exactos L = R(n) y los números de coma flotante inmediatamente inferior y superior, umbrales hasta `Number.MAX_VALUE`, negativos y una configuración alternativa. `src/math/audit.test.ts` contrasta R, R′, R″, tangente, incrementos, T e integrales con expresiones del enunciado, diferencias finitas e integración numérica.
+`src/math/optimization.test.ts` verifica los 1 000 umbrales exactos L = R(n) y sus vecinos en coma flotante. La correspondencia con las fuentes está en [M11-SOURCE-TRACEABILITY.md](M11-SOURCE-TRACEABILITY.md) y [evidence/M11/coherence.txt](evidence/M11/coherence.txt).

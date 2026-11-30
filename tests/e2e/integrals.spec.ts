@@ -75,7 +75,7 @@ test('valida el laboratorio de integrales y genera evidencia real', async ({ pag
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#/integrales');
   await expect(page.getByRole('heading', { name: 'Laboratorio de integrales' })).toBeVisible();
-  await expect(metrics(page)).toHaveText(['240 MB', '30 s', '5 MB/s', '11 MB/s']);
+  await expect(metrics(page)).toHaveText(['96 MB', '420 MB', '516 MB', '60 s']);
   await expectAreaBetweenLimits(page);
 
   // KaTeX con fuentes locales.
@@ -143,7 +143,7 @@ test('valida el laboratorio de integrales y genera evidencia real', async ({ pag
   await page.getByRole('textbox', { name: 'Valor exacto de a (s)' }).press('Enter');
   await page.getByRole('textbox', { name: 'Valor exacto de b (s)' }).fill('22,75');
   await page.getByRole('textbox', { name: 'Valor exacto de b (s)' }).press('Enter');
-  await expect(metrics(page)).toHaveText(['124 MB', '15,5 s', '6,45 MB/s', '9,55 MB/s']);
+  await expect(metrics(page)).toHaveText(['20,15 MB', '85,25 MB', '105,4 MB', '15,5 s']);
   await expectAreaBetweenLimits(page);
   await upper.focus();
   await page.keyboard.press('ArrowLeft');
@@ -165,13 +165,13 @@ test('valida el laboratorio de integrales y genera evidencia real', async ({ pag
   await expect(upper).toHaveValue('12.5');
 
   await page.getByRole('button', { name: 'Reiniciar intervalo' }).click();
-  await expect(metrics(page)).toHaveText(['240 MB', '30 s', '5 MB/s', '11 MB/s']);
+  await expect(metrics(page)).toHaveText(['96 MB', '420 MB', '516 MB', '60 s']);
   await expect(page.getByRole('alert')).toHaveCount(0);
 
   // Representación de tasa en un intervalo interior.
-  await page.getByRole('button', { name: 'Fijar a en 5 s (límite inferior)' }).click();
-  await page.getByRole('button', { name: 'Fijar b en 15 s (límite superior)' }).click();
-  await expect(metrics(page)).toHaveText(['70 MB', '10 s', '6 MB/s', '8 MB/s']);
+  await lower.fill('5');
+  await upper.fill('15');
+  await expect(metrics(page)).toHaveText(['12 MB', '50 MB', '62 MB', '10 s']);
   await expectAreaBetweenLimits(page);
   await showMetricsAtTop(page);
   await page.screenshot({ path: `${evidence}/integrals-transfer-rate.png` });
@@ -188,11 +188,13 @@ test('valida el laboratorio de integrales y genera evidencia real', async ({ pag
   await accumulatedButton.focus();
   await page.keyboard.press('Enter');
   await expect(accumulatedButton).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('heading', { name: 'Datos acumulados', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Datos acumulados totales', exact: true }),
+  ).toBeVisible();
   await expect(page.locator('.integral-chart .recharts-area-area')).toHaveCount(0);
   await expect(page.locator('.integral-chart .integral-point')).toHaveCount(2);
   await expect(page.locator('.integral-chart .integral-difference line')).toHaveCount(1);
-  await expect(metrics(page)).toHaveText(['70 MB', '10 s', '6 MB/s', '8 MB/s']);
+  await expect(metrics(page)).toHaveText(['12 MB', '50 MB', '62 MB', '10 s']);
   await showMetricsAtTop(page);
   await page.screenshot({ path: `${evidence}/integrals-accumulated-data.png` });
   await page.mouse.move(box!.x + box!.width * 0.4, box!.y + box!.height * 0.6);
@@ -201,11 +203,11 @@ test('valida el laboratorio de integrales y genera evidencia real', async ({ pag
 
   // Aplicaciones académicas.
   for (const [button, name, expected] of [
-    ['Cargar ejemplo [0, 30]', 'integrals-example-0-30.png', ['240 MB', '30 s', '5 MB/s']],
-    ['Cargar ejemplo [10, 20]', 'integrals-example-10-20.png', ['80 MB', '10 s', '7 MB/s']],
+    ['Cargar ejemplo [0, 30]', 'integrals-example-0-30.png', ['39 MB', '165 MB', '204 MB', '30 s']],
+    ['Cargar ejemplo [10, 20]', 'integrals-example-10-20.png', ['13 MB', '55 MB', '68 MB', '10 s']],
   ] as const) {
     await page.getByRole('button', { name: button }).click();
-    await expect(metrics(page)).toHaveText([...expected, /MB\/s/]);
+    await expect(metrics(page)).toHaveText([...expected]);
     await expectAreaBetweenLimits(page);
     await showMetricsAtTop(page);
     await page.screenshot({ path: `${evidence}/${name}` });
@@ -219,7 +221,7 @@ test('valida el laboratorio de integrales y genera evidencia real', async ({ pag
   await upper.focus();
   await page.keyboard.press('Home');
   await expect(upper).toHaveValue('10');
-  await expect(metrics(page)).toHaveText(['0 MB', '0 s', '7 MB/s', '7 MB/s']);
+  await expect(metrics(page)).toHaveText(['0 MB', '0 MB', '0 MB', '0 s']);
   await expect(page.locator('.integral-chart .recharts-area-area')).toHaveCount(0);
   await showMetricsAtTop(page);
   await page.screenshot({ path: `${evidence}/integrals-zero-interval.png` });

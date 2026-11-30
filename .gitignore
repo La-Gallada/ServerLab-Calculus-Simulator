@@ -9,6 +9,9 @@ test-results/
 .env
 .env.*
 .claude/settings.local.json
+tmp/
+output/
+ServerLab-M11-Astra-Handoff.zip
 
 # Paquete académico local: el ZIP no se versiona.
 docs/academic-delivery/*.zip

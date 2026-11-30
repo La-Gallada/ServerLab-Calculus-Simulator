@@ -76,3 +76,7 @@ La estrategia prevista (clonar el SVG de Recharts) se sustituyó por un renderiz
 ## Producción (M10)
 
 `public/_headers` define la política de contenido y los demás encabezados. `scripts/serve-dist.mjs` sirve `dist` aplicando ese archivo y es el servidor de las pruebas E2E. Las fuentes no se incrustan como `data:` (`assetsInlineLimit` en `vite.config.ts`) para que `font-src 'self'` baste. `src/config/authorship.ts` centraliza autoría, aviso de no oficialidad y versión; `index.html` y los documentos repiten el texto porque no se generan desde código. El paquete académico se produce con `tests/e2e/academic-package.spec.ts` desde la propia aplicación.
+
+## Alineación matemática (M11)
+
+`mathModelConfig.transfer` define los flujos `inbound` y `outbound`; el total se obtiene sumando sus parámetros en `flowParameters`. Las funciones de `src/math/transfer.ts` reciben el flujo como último argumento (`total` por omisión). El flujo elegido en Integrales gobierna gráfica, tabla, procedimiento y exportación; es estado local.

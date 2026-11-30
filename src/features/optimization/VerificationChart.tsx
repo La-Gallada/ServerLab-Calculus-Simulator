@@ -29,6 +29,8 @@ export function VerificationChart({ figure }: { figure: VerificationFigure }) {
             type="number"
             domain={[first, last]}
             ticks={figure.integers.map((point) => point.users)}
+            // Separa el primer rótulo (hasta tres cifras) de la marca inferior del eje Y.
+            padding={{ left: 10, right: 6 }}
             tick={tickStyle}
             label={{
               value: figure.xAxis.label,

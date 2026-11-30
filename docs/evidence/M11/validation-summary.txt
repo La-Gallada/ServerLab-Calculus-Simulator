@@ -1,0 +1,54 @@
+Validación M11 en Windows, Node v24.19.0. Códigos de salida:
+
+npm-ci 0
+typecheck 0
+lint 0
+format 0
+unit 0
+build 0
+e2e-chromium 0
+e2e-edge 0
+audit 0
+
+===== npm-ci =====
+added 287 packages, and audited 294 packages in 20s
+
+61 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+===== typecheck =====
+> serverlab-calculus-simulator@1.0.0-rc.1 typecheck
+> tsc -b --pretty false
+
+===== lint =====
+> serverlab-calculus-simulator@1.0.0-rc.1 lint
+> eslint .
+
+===== format =====
+> serverlab-calculus-simulator@1.0.0-rc.1 format:check
+> prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+===== unit =====
+> serverlab-calculus-simulator@1.0.0-rc.1 test:run
+> vitest run
+
+
+ RUN  v5.1.2 <proyecto>
+
+
+ Test Files  22 passed (22)
+      Tests  3392 passed (3392)
+   Start at  09:50:13
+   Duration  10.87s (tests 43%, environment 32%, import 17%, setup 7%, transform 1%)
+
+Environment  jsdom was created 22 times · 32.50s total, 32% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+===== audit =====
+found 0 vulnerabilities

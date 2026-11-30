@@ -139,9 +139,9 @@ export function Dashboard() {
         />
         <MetricCard
           icon={Database}
-          label="Datos transferidos"
+          label="Datos transferidos totales"
           value={formatters.megabytes(snapshot.transferredDataMB)}
-          detail={`Acumulados en ${formatters.seconds(input.transferTimeSeconds)}`}
+          detail={`Entrada ${formatters.megabytes(snapshot.inboundTransferredDataMB)} · salida ${formatters.megabytes(snapshot.outboundTransferredDataMB)}`}
           tone="amber"
         />
       </section>

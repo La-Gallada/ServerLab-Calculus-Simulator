@@ -36,26 +36,26 @@ describe('laboratorio de integrales', () => {
     window.location.hash = '#/';
   });
 
-  it('renderiza el intervalo inicial [0,30] con cuatro métricas del motor', () => {
+  it('renderiza el intervalo inicial [0,60] con cuatro métricas del motor', () => {
     renderLab();
     expect(screen.getByRole('heading', { name: 'Laboratorio de integrales' })).toBeInTheDocument();
     expect(slider('inferior (a)')).toHaveValue('0');
-    expect(slider('superior (b)')).toHaveValue('30');
-    expectMetrics('240 MB', '30 s', '5 MB/s', '11 MB/s');
+    expect(slider('superior (b)')).toHaveValue('60');
+    expectMetrics('96 MB', '420 MB', '516 MB', '60 s');
     expect(figure()).toHaveAttribute('data-figure-id', 'integrals-rate-area');
-    expect(figure()).toHaveAttribute('data-interval', '0,30');
+    expect(figure()).toHaveAttribute('data-interval', '0,60');
   });
 
   it('actualiza métricas, procedimiento y figura al cambiar ambos límites', () => {
     renderLab();
     change(slider('inferior (a)'), '5');
-    expectMetrics('212,5 MB', '25 s', '6 MB/s', '11 MB/s');
+    expectMetrics('90,75 MB', '398,75 MB', '489,5 MB', '55 s');
     change(slider('superior (b)'), '15');
-    expectMetrics('70 MB', '10 s', '6 MB/s', '8 MB/s');
+    expectMetrics('12 MB', '50 MB', '62 MB', '10 s');
     expect(figure()).toHaveAttribute('data-interval', '5,15');
     expect(
       screen.getByRole('math', { name: 'resultado final' }).querySelector('annotation'),
-    ).toHaveTextContent('D(5;\\,15) = 70\\ \\mathrm{MB}');
+    ).toHaveTextContent('D(5;\\,15) = 62\\ \\mathrm{MB}');
   });
 
   it('impide intervalos invertidos con el slider sin intercambiar los límites', () => {
@@ -72,7 +72,7 @@ describe('laboratorio de integrales', () => {
     renderLab();
     commit('a', '10,5');
     commit('b', '20.5');
-    expectMetrics('81 MB', '10 s', '7,1 MB/s', '9,1 MB/s');
+    expectMetrics('13,1 MB', '55,5 MB', '68,6 MB', '10 s');
     expect(slider('inferior (a)')).toHaveAttribute('step', 'any');
   });
 
@@ -82,7 +82,7 @@ describe('laboratorio de integrales', () => {
     ['Infinity', 'máximo dos cifras'],
     ['NaN', 'máximo dos cifras'],
     ['1,234', 'es ambiguo'],
-    ['31', 'excede el intervalo'],
+    ['61', 'excede el intervalo'],
     ['-1', 'no puede ser negativo'],
     ['9'.repeat(400), 'número finito'],
     ['5', 'no puede ser menor'],
@@ -93,30 +93,30 @@ describe('laboratorio de integrales', () => {
     commit('b', text);
     expect(screen.getByRole('alert')).toHaveTextContent(message);
     expect(upper).toHaveAttribute('aria-invalid', 'true');
-    expect(slider('superior (b)')).toHaveValue('30');
-    expectMetrics('180 MB', '20 s', '7 MB/s', '11 MB/s');
+    expect(slider('superior (b)')).toHaveValue('60');
+    expectMetrics('85 MB', '375 MB', '460 MB', '50 s');
     fireEvent.blur(upper);
     // El borrador inválido se conserva para corregirlo; Escape lo descarta.
     expect(upper).toHaveValue(text);
     fireEvent.keyDown(upper, { key: 'Escape' });
-    expect(upper).toHaveValue('30');
+    expect(upper).toHaveValue('60');
   });
 
   it('no aplica prefijos mientras se escribe y confirma al salir', () => {
     renderLab();
     commit('a', '2');
     change(field('b'), '3');
-    expectMetrics('229,6 MB', '28 s', '5,4 MB/s', '11 MB/s');
+    expectMetrics('93,96 MB', '411,8 MB', '505,76 MB', '58 s');
     expect(screen.getByText(/Sin aplicar/)).toBeInTheDocument();
-    change(field('b'), '35');
+    change(field('b'), '65');
     fireEvent.blur(field('b'));
-    expect(screen.getByRole('alert')).toHaveTextContent('Se conserva b = 30 s');
-    expect(slider('superior (b)')).toHaveValue('30');
+    expect(screen.getByRole('alert')).toHaveTextContent('Se conserva b = 60 s');
+    expect(slider('superior (b)')).toHaveValue('60');
     change(field('b'), '12');
     fireEvent.blur(field('b'));
-    expectMetrics('64 MB', '10 s', '5,4 MB/s', '7,4 MB/s');
+    expectMetrics('11,4 MB', '47 MB', '58,4 MB', '10 s');
     commit('a', '12');
-    expectMetrics('0 MB', '0 s', '7,4 MB/s', '7,4 MB/s');
+    expectMetrics('0 MB', '0 MB', '0 MB', '0 s');
   });
 
   it('retira el aviso cuando el límite cambia por otra vía', () => {
@@ -133,10 +133,10 @@ describe('laboratorio de integrales', () => {
     change(slider('inferior (a)'), '10');
     change(slider('superior (b)'), '20');
     click('Datos acumulados');
-    expect(screen.getByRole('heading', { name: 'Datos acumulados' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Datos acumulados totales' })).toBeInTheDocument();
     expect(figure()).toHaveAttribute('data-figure-id', 'integrals-accumulated-data');
     expect(figure()).toHaveAttribute('data-interval', '10,20');
-    expect(figure()).toHaveTextContent('A(20 s) = 140 MB y A(10 s) = 60 MB');
+    expect(figure()).toHaveTextContent('A(20 s) = 124 MB y A(10 s) = 56 MB');
     expect(figure()).toHaveTextContent('no un área bajo A(t)');
     expect(screen.getByRole('button', { name: 'Datos acumulados' })).toHaveAttribute(
       'aria-pressed',
@@ -144,44 +144,44 @@ describe('laboratorio de integrales', () => {
     );
     click('Tasa y área');
     expect(
-      screen.getByRole('heading', { name: 'Tasa de transferencia y área bajo la curva' }),
+      screen.getByRole('heading', { name: 'Tasa total y área bajo la curva' }),
     ).toBeInTheDocument();
-    expectMetrics('80 MB', '10 s', '7 MB/s', '9 MB/s');
+    expectMetrics('13 MB', '55 MB', '68 MB', '10 s');
   });
 
   it('carga los dos ejemplos académicos', () => {
     renderLab();
     click('Cargar ejemplo [10, 20]');
-    expectMetrics('80 MB', '10 s', '7 MB/s', '9 MB/s');
+    expectMetrics('13 MB', '55 MB', '68 MB', '10 s');
     expect(screen.getByText(/exclusivamente durante el intervalo/)).toHaveTextContent(
-      'A(20) = 140 MB',
+      'A(20) = 124 MB',
     );
     click('Cargar ejemplo [0, 30]');
-    expectMetrics('240 MB', '30 s', '5 MB/s', '11 MB/s');
+    expectMetrics('39 MB', '165 MB', '204 MB', '30 s');
   });
 
   it('maneja un intervalo de longitud cero', () => {
     renderLab();
-    change(slider('inferior (a)'), '15');
-    change(slider('superior (b)'), '15');
-    expectMetrics('0 MB', '0 s', '8 MB/s', '8 MB/s');
+    change(slider('inferior (a)'), '20');
+    change(slider('superior (b)'), '20');
+    expectMetrics('0 MB', '0 MB', '0 MB', '0 s');
     expect(figure()).toHaveTextContent('no hay área');
-    expect(screen.getByRole('row', { name: /^15 / })).toHaveTextContent('Límites a y b');
+    expect(screen.getByRole('row', { name: /^20 / })).toHaveTextContent('Límites a y b');
   });
 
   it('genera la tabla con el motor y permite fijar límites sin invertirlos', () => {
     renderLab();
     expect(screen.getAllByRole('row')).toHaveLength(8);
-    expect(screen.getByRole('row', { name: /^25 / })).toHaveTextContent('10 MB/s187,5 MB');
+    expect(screen.getByRole('row', { name: /^30 / })).toHaveTextContent('8,6 MB/s204 MB');
     click('Fijar a en 10 s (límite inferior)');
     click('Fijar b en 20 s (límite superior)');
-    expectMetrics('80 MB', '10 s', '7 MB/s', '9 MB/s');
+    expectMetrics('13 MB', '55 MB', '68 MB', '10 s');
     expect(
-      screen.getByRole('button', { name: 'Fijar a en 25 s (límite inferior)' }),
+      screen.getByRole('button', { name: 'Fijar a en 30 s (límite inferior)' }),
     ).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Fijar b en 5 s (límite superior)' })).toBeDisabled();
-    expect(screen.getByRole('row', { name: /^15 / })).toHaveTextContent('Dentro');
-    expect(screen.getByRole('row', { name: /^25 / })).toHaveTextContent('Fuera');
+    expect(screen.getByRole('button', { name: 'Fijar b en 0 s (límite superior)' })).toBeDisabled();
+    expect(screen.getByRole('row', { name: /^20 / })).toHaveTextContent('Límite b');
+    expect(screen.getByRole('row', { name: /^30 / })).toHaveTextContent('Fuera');
   });
 
   it('inicia b con la duración del Dashboard, reinicia a ese valor y no lo modifica', () => {
@@ -189,7 +189,7 @@ describe('laboratorio de integrales', () => {
     change(screen.getByRole('slider', { name: 'Duración de transferencia' }), '20');
     fireEvent.click(screen.getByRole('link', { name: 'Integrales' }));
     expect(slider('superior (b)')).toHaveValue('20');
-    expectMetrics('140 MB', '20 s', '5 MB/s', '9 MB/s');
+    expectMetrics('24 MB', '100 MB', '124 MB', '20 s');
     click('Cargar ejemplo [0, 30]');
     change(slider('inferior (a)'), '12');
     click('Reiniciar intervalo');
@@ -198,14 +198,14 @@ describe('laboratorio de integrales', () => {
     change(slider('superior (b)'), '7');
     fireEvent.click(screen.getByRole('link', { name: 'Ir al Dashboard' }));
     expect(screen.getByRole('slider', { name: 'Duración de transferencia' })).toHaveValue('20');
-    expect(screen.getByRole('slider', { name: 'Usuarios concurrentes' })).toHaveValue('65');
+    expect(screen.getByRole('slider', { name: 'Usuarios concurrentes' })).toHaveValue('500');
   });
 
   it('admite una duración inicial de cero segundos', () => {
     renderLab('#/');
     change(screen.getByRole('slider', { name: 'Duración de transferencia' }), '0');
     fireEvent.click(screen.getByRole('link', { name: 'Integrales' }));
-    expectMetrics('0 MB', '0 s', '5 MB/s', '5 MB/s');
+    expectMetrics('0 MB', '0 MB', '0 MB', '0 s');
   });
 
   it('ofrece navegación, nombres accesibles y ningún resultado no finito', () => {

@@ -246,11 +246,11 @@ test('valida campos regionales y libera los recursos de exportación', async ({ 
   const metrics = page.getByRole('region', { name: 'Indicadores principales' }).locator('strong');
   await field.fill('1 000');
   await field.press('Enter');
-  await expect(metrics.nth(1)).toHaveText('81 usuarios');
+  await expect(metrics.nth(1)).toHaveText('692 usuarios');
   await field.fill('1.000');
   await field.press('Enter');
   await expect(page.getByRole('alert')).toContainText('ambiguo');
-  await expect(metrics.nth(1)).toHaveText('81 usuarios');
+  await expect(metrics.nth(1)).toHaveText('692 usuarios');
 
   await page.goto('/#/exportaciones');
   await ready(page);

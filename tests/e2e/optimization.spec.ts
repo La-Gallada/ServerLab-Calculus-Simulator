@@ -134,7 +134,7 @@ test('valida el laboratorio de optimización y genera evidencia', async ({ page 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#/optimizacion');
   await expect(page.getByRole('heading', { name: 'Laboratorio de optimización' })).toBeVisible();
-  await expect(metrics(page)).toHaveText(['500 ms', '66 usuarios', '65 usuarios', '471,43 ms']);
+  await expect(metrics(page)).toHaveText(['500 ms', '500 usuarios', '500 usuarios', '500 ms']);
 
   await expect
     .poll(() =>
@@ -173,12 +173,12 @@ test('valida el laboratorio de optimización y genera evidencia', async ({ page 
   await page.setViewportSize({ width: 1440, height: 900 });
 
   for (const [name, button, expected] of [
-    ['optimization-threshold-300.png', '300 ms', ['300 ms', '50 usuarios']],
-    ['optimization-threshold-1000.png', /^1\s000 ms$/, [/^1\s000 ms$/, '81 usuarios']],
-    ['optimization-threshold-500.png', '500 ms', ['500 ms', '66 usuarios']],
+    ['optimization-threshold-300.png', '300 ms', ['300 ms', '333 usuarios']],
+    ['optimization-threshold-1000.png', /^1\s000 ms$/, [/^1\s000 ms$/, '692 usuarios']],
+    ['optimization-threshold-500.png', '500 ms', ['500 ms', '500 usuarios']],
   ] as const) {
     await preset(page, button).click();
-    await expect(metrics(page)).toHaveText([...expected, '65 usuarios', '471,43 ms']);
+    await expect(metrics(page)).toHaveText([...expected, '500 usuarios', '500 ms']);
     await expectGeometry(page);
     await expectLegibleLabels(page);
     await showAtTop(page, '.opt-solution');
@@ -209,13 +209,13 @@ test('valida el laboratorio de optimización y genera evidencia', async ({ page 
   await expectGeometry(page);
   await expect(page.getByTestId('opt-outside')).toHaveText('');
   await page.getByRole('button', { name: 'Vista enfocada' }).click();
-  await expect(page.getByTestId('opt-outside')).toContainText('R(99)');
+  await expect(page.getByTestId('opt-outside')).toContainText('R(999)');
 
   // Teclado en ambos controles.
   const load = page.getByRole('slider', { name: 'Usuarios de análisis' });
   await load.focus();
   await page.keyboard.press('End');
-  await expect(load).toHaveValue('99');
+  await expect(load).toHaveValue('999');
   await expect(page.getByTestId('opt-outside')).toContainText('queda fuera de la vista');
   await page.keyboard.press('Home');
   await expect(load).toHaveValue('0');
@@ -242,12 +242,12 @@ test('valida el laboratorio de optimización y genera evidencia', async ({ page 
   await field(page).fill('-1');
   await page.getByRole('button', { name: 'Reiniciar laboratorio' }).click();
   await expect(metrics(page).first()).toHaveText('500 ms');
-  await expect(load).toHaveValue('65');
+  await expect(load).toHaveValue('500');
   await expect(page.getByRole('alert')).toHaveCount(0);
 
   // Último usuario operativo.
-  await preset(page, 'Último usuario: R(99)').click();
-  await expect(metrics(page).nth(1)).toHaveText('99 usuarios');
+  await preset(page, 'Último usuario: R(999)').click();
+  await expect(metrics(page).nth(1)).toHaveText('999 usuarios');
   await expect(page.locator('.opt-verification')).toContainText('no se evalúa');
   await expectGeometry(page);
   await expectLegibleLabels(page);
@@ -280,7 +280,7 @@ test('valida el laboratorio de optimización y genera evidencia', async ({ page 
     { width: 320, height: 700 },
   ]) {
     await page.setViewportSize(viewport);
-    for (const name of ['50 ms', '100 ms', '500 ms', 'Último usuario: R(99)']) {
+    for (const name of ['50 ms', '100 ms', '500 ms', 'Último usuario: R(999)']) {
       await preset(page, name).click();
       await expectResponsive(page);
       await expectLegibleLabels(page);
@@ -296,7 +296,7 @@ test('mantiene el Dashboard independiente y navega entre módulos', async ({ pag
   await page.getByRole('slider', { name: 'Usuarios concurrentes' }).fill('42');
   await page.getByRole('button', { name: '300 ms' }).click();
   await page.getByRole('link', { name: 'Ver Optimización' }).click();
-  await expect(metrics(page)).toHaveText(['300 ms', '50 usuarios', '42 usuarios', /ms$/]);
+  await expect(metrics(page)).toHaveText(['300 ms', '333 usuarios', '42 usuarios', /ms$/]);
   await preset(page, /^1\s000 ms$/).click();
   await page.getByRole('slider', { name: 'Usuarios de análisis' }).fill('90');
   await page.getByRole('button', { name: 'Cargar escenario de 50 ms' }).click();
@@ -305,7 +305,7 @@ test('mantiene el Dashboard independiente y navega entre módulos', async ({ pag
   await expect(page.getByRole('button', { name: '300 ms' })).toHaveClass(/selected/);
 
   await page.getByRole('link', { name: 'Optimización', exact: true }).click();
-  await expect(metrics(page)).toHaveText(['300 ms', '50 usuarios', '42 usuarios', /ms$/]);
+  await expect(metrics(page)).toHaveText(['300 ms', '333 usuarios', '42 usuarios', /ms$/]);
   for (const [link, heading] of [
     ['Repasar Límites', 'Laboratorio de límites'],
     ['Repasar Derivadas', 'Laboratorio de derivadas'],

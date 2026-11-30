@@ -46,16 +46,16 @@ describe('laboratorio de optimización', () => {
     window.location.hash = '#/';
   });
 
-  it('renderiza 65 usuarios y 500 ms con la solución calculada', () => {
+  it('renderiza 500 usuarios y 500 ms con la solución calculada', () => {
     renderLab();
     expect(
       screen.getByRole('heading', { name: 'Laboratorio de optimización' }),
     ).toBeInTheDocument();
-    expectMetrics('500 ms', '66 usuarios', '65 usuarios', '471,43 ms');
-    expectSolution('≈ 66,6666667', '≈ 488,2352941 ms', '≈ 11,7647059 ms', '28,57 ms', '1 usuario');
+    expectMetrics('500 ms', '500 usuarios', '500 usuarios', '500 ms');
+    expectSolution('500', '500 ms', '0 ms', '0 ms', '0 usuarios');
     expect(status()).toHaveTextContent('La carga cumple el umbral');
-    expect(verification()).toContain('R(66) ≈ 488,2352941 ms');
-    expect(verification()).toContain('R(67) ≈ 506,0606061 ms');
+    expect(verification()).toContain('R(500) = 500 ms');
+    expect(verification()).toContain('R(501) ≈ 501,6032064 ms');
     expect(verification()).toContain('Incumple: R(m + 1) > 500 ms');
     expect(document.querySelectorAll('.opt-procedure li')).toHaveLength(13);
     expect(resolution()).toContain('no hay máximo interior');
@@ -63,10 +63,12 @@ describe('laboratorio de optimización', () => {
 
   it('actualiza métricas al cambiar la carga y declara el exceso', () => {
     renderLab();
-    change(loadSlider(), '75');
-    expectMetrics('500 ms', '66 usuarios', '75 usuarios', '700 ms');
+    change(loadSlider(), '600');
+    expectMetrics('500 ms', '500 usuarios', '600 usuarios', '700 ms');
     expect(status()).toHaveTextContent('La carga supera el umbral');
-    expect(screen.getByText('Exceso de carga').nextElementSibling).toHaveTextContent('9 usuarios');
+    expect(screen.getByText('Exceso de carga').nextElementSibling).toHaveTextContent(
+      '100 usuarios',
+    );
     expect(screen.getByText('Exceso de tiempo actual').nextElementSibling).toHaveTextContent(
       '200 ms',
     );
@@ -75,17 +77,17 @@ describe('laboratorio de optimización', () => {
   it('actualiza la solución con el slider y los presets', () => {
     renderLab();
     change(thresholdSlider(), '301');
-    expectMetrics('301 ms', '50 usuarios', '65 usuarios', '471,43 ms');
+    expectMetrics('301 ms', '334 usuarios', '500 usuarios', '500 ms');
     preset(/^1.000 ms$/);
-    expectMetrics('1 000 ms', '81 usuarios', '65 usuarios', '471,43 ms');
-    expect(verification()).toContain('R(82) ≈ 1 011,1111111 ms');
+    expectMetrics('1 000 ms', '692 usuarios', '500 usuarios', '500 ms');
+    expect(verification()).toContain('R(693) ≈ 1 002,9315961 ms');
   });
 
   it('presenta un umbral inferior al tiempo base como infactible, no como cero', () => {
     renderLab();
     preset('50 ms');
-    expectMetrics('50 ms', 'Sin solución', '65 usuarios', '471,43 ms');
-    expectSolution('No existe', 'No aplica', 'No aplica', '421,43 ms', 'No aplica');
+    expectMetrics('50 ms', 'Sin solución', '500 usuarios', '500 ms');
+    expectSolution('No existe', 'No aplica', 'No aplica', '450 ms', 'No aplica');
     expect(status()).toHaveTextContent('No hay solución factible');
     expect(verification()).toContain('No hay solución que verificar');
     expect(document.querySelectorAll('.opt-procedure li')).toHaveLength(6);
@@ -107,13 +109,13 @@ describe('laboratorio de optimización', () => {
 
   it('en el último usuario no evalúa el siguiente', () => {
     renderLab();
-    click('Último usuario: R(99)');
-    change(loadSlider(), '99');
-    expectMetrics('19 900 ms', '99 usuarios', '99 usuarios', '19 900 ms');
+    click('Último usuario: R(999)');
+    change(loadSlider(), '999');
+    expectMetrics('399 700 ms', '999 usuarios', '999 usuarios', '399 700 ms');
     expect(verification()).toContain('último usuario operativo');
     expect(verification()).toContain('fuera del dominio y no se evalúa');
-    expect(verification()).not.toContain('R(100)');
-    expect(resolution()).toContain('(n = 100) está fuera del dominio');
+    expect(verification()).not.toContain('R(1000)');
+    expect(resolution()).toContain('(n = 1000) está fuera del dominio');
     expect(thresholdSlider()).toHaveValue('2000');
     expect(screen.getByText(/El valor actual está fuera de ese rango/)).toBeInTheDocument();
   });
@@ -121,16 +123,16 @@ describe('laboratorio de optimización', () => {
   it('aplica el campo sólo al confirmar, sin estados intermedios', () => {
     renderLab();
     change(field(), '3');
-    expectMetrics('500 ms', '66 usuarios', '65 usuarios', '471,43 ms');
+    expectMetrics('500 ms', '500 usuarios', '500 usuarios', '500 ms');
     change(field(), '35');
     expect(screen.getByText(/Sin aplicar/)).toBeInTheDocument();
     change(field(), '350,5');
-    expectMetrics('500 ms', '66 usuarios', '65 usuarios', '471,43 ms');
+    expectMetrics('500 ms', '500 usuarios', '500 usuarios', '500 ms');
     fireEvent.keyDown(field(), { key: 'Enter' });
-    expectMetrics('350,5 ms', '55 usuarios', '65 usuarios', '471,43 ms');
+    expectMetrics('350,5 ms', '385 usuarios', '500 usuarios', '500 ms');
     change(field(), '1000');
     fireEvent.blur(field());
-    expectMetrics('1 000 ms', '81 usuarios', '65 usuarios', '471,43 ms');
+    expectMetrics('1 000 ms', '692 usuarios', '500 usuarios', '500 ms');
     change(field(), '200');
     fireEvent.keyDown(field(), { key: 'Escape' });
     expect(field()).toHaveValue('1000');
@@ -141,7 +143,7 @@ describe('laboratorio de optimización', () => {
     ['abc', 'Escriba un número válido'],
     ['1.000', 'es ambiguo'],
     ['-5', 'no puede ser negativo'],
-    ['30000', 'hasta 25000 ms'],
+    ['500001', 'hasta 500000 ms'],
   ])('no propaga la entrada «%s»', (value, message) => {
     renderLab();
     change(field(), value);
@@ -150,7 +152,7 @@ describe('laboratorio de optimización', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Se conserva L = 500 ms');
     expect(field()).toHaveAttribute('aria-invalid', 'true');
     expect(field()).toHaveValue(value);
-    expectMetrics('500 ms', '66 usuarios', '65 usuarios', '471,43 ms');
+    expectMetrics('500 ms', '500 usuarios', '500 usuarios', '500 ms');
     preset('500 ms');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(field()).toHaveValue('500');
@@ -161,33 +163,33 @@ describe('laboratorio de optimización', () => {
     const table = screen.getByRole('table');
     expect(within(table).getAllByRole('row')).toHaveLength(6);
     expect(text(within(table).getByRole('row', { name: /^50 ms/ }))).toContain('Sin solución');
-    expect(text(within(table).getByRole('row', { name: /^1.000 ms/ }))).toContain('81,82');
+    expect(text(within(table).getByRole('row', { name: /^1.000 ms/ }))).toContain('692,31');
     click('Cargar escenario de 100 ms');
-    expectMetrics('100 ms', '0 usuarios', '65 usuarios', '471,43 ms');
+    expectMetrics('100 ms', '0 usuarios', '500 usuarios', '500 ms');
     click('Cargar ejemplo de 300 ms');
-    expectMetrics('300 ms', '50 usuarios', '65 usuarios', '471,43 ms');
-    expect(screen.getByText(/16 usuarios menos/)).toBeInTheDocument();
+    expectMetrics('300 ms', '333 usuarios', '500 usuarios', '500 ms');
+    expect(screen.getByText(/167 usuarios menos/)).toBeInTheDocument();
     click('Cargar ejemplo de 500 ms');
-    expectMetrics('500 ms', '66 usuarios', '65 usuarios', '471,43 ms');
+    expectMetrics('500 ms', '500 usuarios', '500 usuarios', '500 ms');
   });
 
   it('inicia desde el Dashboard, reinicia a esos valores y no lo modifica', () => {
     renderLab('#/');
-    change(screen.getByRole('slider', { name: 'Usuarios concurrentes' }), '80');
+    change(screen.getByRole('slider', { name: 'Usuarios concurrentes' }), '600');
     click('1000 ms');
     fireEvent.click(screen.getByRole('link', { name: 'Optimización' }));
-    expectMetrics('1 000 ms', '81 usuarios', '80 usuarios', '900 ms');
+    expectMetrics('1 000 ms', '692 usuarios', '600 usuarios', '700 ms');
     preset('300 ms');
     change(loadSlider(), '10');
     change(field(), 'abc');
     fireEvent.blur(field());
     click('Reiniciar laboratorio');
-    expectMetrics('1 000 ms', '81 usuarios', '80 usuarios', '900 ms');
+    expectMetrics('1 000 ms', '692 usuarios', '600 usuarios', '700 ms');
     expect(field()).toHaveValue('1000');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     preset('50 ms');
     fireEvent.click(screen.getByRole('link', { name: 'Ir al Dashboard' }));
-    expect(screen.getByRole('slider', { name: 'Usuarios concurrentes' })).toHaveValue('80');
+    expect(screen.getByRole('slider', { name: 'Usuarios concurrentes' })).toHaveValue('600');
     expect(screen.getByRole('button', { name: '1000 ms' })).toHaveClass('selected');
   });
 
@@ -197,9 +199,9 @@ describe('laboratorio de optimización', () => {
       expect(control).toHaveAccessibleName();
     for (const figure of document.querySelectorAll('figure'))
       expect(figure).toHaveAccessibleDescription();
-    for (const name of ['50 ms', '100 ms', '300 ms', 'Último usuario: R(99)']) {
+    for (const name of ['50 ms', '100 ms', '300 ms', 'Último usuario: R(999)']) {
       preset(name);
-      for (const value of ['0', '99']) {
+      for (const value of ['0', '999']) {
         change(loadSlider(), value);
         expect(document.body).not.toHaveTextContent(/NaN|Infinity|undefined/);
       }

@@ -46,7 +46,7 @@ React, TypeScript estricto, Vite, Tailwind CSS, Recharts, Lucide React, KaTeX, V
 
 ## Supuestos y límites
 
-- Los usuarios del simulador son enteros de 0 a 99; el análisis de cálculo admite extensión continua dentro del dominio indicado.
-- Nunca se evalúa ni se dibuja como valor finito `n = 100`.
+- Los usuarios del simulador son enteros de 0 a 999 (desde M11); el análisis de cálculo admite extensión continua dentro del dominio indicado.
+- Nunca se evalúa ni se dibuja como valor finito `n = 1000`.
 - CPU y RAM no se implementarán hasta recibir modelos matemáticos aprobados.
 - El recurso visual guía es exclusivamente `mockup-option-01.png`; no se usa como fondo ni fuente numérica.

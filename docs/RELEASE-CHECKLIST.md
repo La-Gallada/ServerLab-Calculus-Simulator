@@ -11,7 +11,7 @@ Versión candidata: `1.0.0-rc.1`. No hay etiquetas ni releases creados.
 
 ## Antes del push
 
-- [ ] `git status` limpio y commit de M10 presente (`git log -1`).
+- [ ] `git status` limpio y commit de M11 presente (`git log -1`).
 - [ ] `npm ci`, `typecheck`, `lint`, `format:check`, `test:run`, `build`, `test:e2e`, `npm audit`.
 - [ ] Dependencias exactas y `package-lock.json` sin cambios pendientes.
 - [ ] Revisar [PRE-PUSH-REVIEW.md](PRE-PUSH-REVIEW.md) (privacidad, derechos y transparencia).
@@ -65,7 +65,8 @@ git log --oneline
 | `d1ef124` | Política de versionado                         |
 | `fda80eb` | M08, exportaciones (primera versión publicada) |
 | `f644acf` | M09, auditoría (publicado al iniciar M10)      |
-| M10       | `git log -1 --grep "(M10)" --format=%h`        |
+| `5e345b7` | M10 (en `origin/main` al cerrar M11)           |
+| M11       | `git log -1 --grep "(M11)" --format=%h`        |
 
 ### Revisar una versión anterior sin alterar la actual
 

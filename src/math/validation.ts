@@ -61,8 +61,10 @@ export function validateModelConfig(config: MathModelConfig): MathResult<MathMod
     response.referenceCapacityUsers,
     response.baseResponseMs,
     response.growthCoefficientMs,
-    transfer.initialRateMbps,
-    transfer.rateIncreaseMbpsPerSecond,
+    transfer.inbound.initialRateMBps,
+    transfer.inbound.rateIncreaseMBpsPerSecond,
+    transfer.outbound.initialRateMBps,
+    transfer.outbound.rateIncreaseMBpsPerSecond,
     transfer.maximumTimeSeconds,
   ];
   return values.every(Number.isFinite) &&

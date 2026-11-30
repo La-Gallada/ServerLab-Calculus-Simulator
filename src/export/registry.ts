@@ -6,14 +6,22 @@ import {
   secondDerivativeFigure,
   tangentFigure,
 } from './figures/derivatives';
-import { accumulatedFigure, integralExampleFigures, transferRateFigure } from './figures/integrals';
+import {
+  accumulatedFigure,
+  inboundAccumulatedFigure,
+  inboundRateFigure,
+  integralExampleFigures,
+  outboundRateFigure,
+  outboundAccumulatedFigure,
+  transferRateFigure,
+} from './figures/integrals';
 import {
   capacityFigure,
   regionFigure,
   scenarioFigures,
   verificationFigure,
 } from './figures/optimization';
-import { dashboardResponse, limitCapacity, limitZero } from './figures/response';
+import { dashboardResponse, limitCapacity, limitContinuity, limitZero } from './figures/response';
 import type { FigureDefinition } from './figures/shared';
 import { formatValue } from './format';
 import type { ExportFigure, FigureCategory, ParameterSpec, ParameterValues } from './types';
@@ -25,11 +33,16 @@ export const figureRegistry: readonly FigureDefinition[] = Object.freeze([
   dashboardResponse,
   limitZero,
   limitCapacity,
+  limitContinuity,
   tangentFigure,
   firstDerivativeFigure,
   secondDerivativeFigure,
   transferRateFigure,
+  inboundRateFigure,
+  outboundRateFigure,
   accumulatedFigure,
+  inboundAccumulatedFigure,
+  outboundAccumulatedFigure,
   ...integralExampleFigures,
   regionFigure,
   verificationFigure,

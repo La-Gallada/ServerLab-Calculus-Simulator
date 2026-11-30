@@ -51,7 +51,7 @@ test('valida el laboratorio de límites y genera evidencia en Chromium', async (
   await page.screenshot({ path: `${evidence}/limits-capacity-approach.png` });
 
   await page.getByRole('button', { name: '0,01', exact: true }).click();
-  await expect(page.getByText('n = 99,99')).toBeVisible();
+  await expect(page.getByText('n = 999,99')).toBeVisible();
   await expect(page.locator('body')).not.toContainText('NaN');
   await expect(page.locator('body')).not.toContainText('Infinity');
   await page.screenshot({ path: `${evidence}/limits-near-asymptote.png` });

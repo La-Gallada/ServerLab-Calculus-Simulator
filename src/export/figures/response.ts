@@ -64,7 +64,7 @@ export const dashboardResponse: FigureDefinition = {
       kind: 'select',
       options: [
         { value: 'focus', label: 'Carga habitual (0 a 80)' },
-        { value: 'full', label: 'Dominio operativo (0 a 99)' },
+        { value: 'full', label: `Dominio operativo (0 a ${lastUser()})` },
       ],
       default: 'focus',
     },
@@ -311,3 +311,88 @@ function limitDefinition(caseId: LimitCase): FigureDefinition {
 
 export const limitZero = limitDefinition('zero');
 export const limitCapacity = limitDefinition('capacity');
+
+export const limitContinuity: FigureDefinition = {
+  id: 'limits-continuity-500',
+  category: 'limits',
+  name: 'Continuidad del tiempo de respuesta en 500 usuarios',
+  description: 'Aproximación bilateral y valor de R(n) en el escenario académico de 500 usuarios.',
+  variables: userVariables,
+  formulas: () => {
+    const center = capacity() / 2;
+    const at = responseTime(center);
+    return [
+      responseFormula(),
+      `lím n→${center} R(n) = R(${center}) = ${at.ok ? formatValue(at.value) : 'no definido'} ms`,
+    ];
+  },
+  parameters: [distanceParameter],
+  build(values) {
+    const center = capacity() / 2;
+    const distance = numberValue(values, 'distance');
+    const curve = responseCurve(center - 20, center + 20, 121);
+    if (!curve.ok) return curve;
+    const left = responseTime(center - distance);
+    const right = responseTime(center + distance);
+    const at = responseTime(center);
+    if (!left.ok) return left;
+    if (!right.ok) return right;
+    if (!at.ok) return at;
+    const selected = [
+      { users: center - distance, responseMs: left.value, side: 'izquierda' },
+      { users: center, responseMs: at.value, side: 'valor de la función' },
+      { users: center + distance, responseMs: right.value, side: 'derecha' },
+    ];
+    return success({
+      title: `Continuidad de R(n) en n = ${center} usuarios`,
+      notes: [
+        `R(${center} − ${formatValue(distance)}) ${equals(left.value, 6)} ms`,
+        `R(${center}) = ${formatValue(at.value)} ms`,
+        `R(${center} + ${formatValue(distance)}) ${equals(right.value, 6)} ms`,
+      ],
+      chart: {
+        x: linearAxis(usersAxisLabel, [center - 20, center + 20]),
+        y: linearAxis(responseAxisLabel, [
+          Math.floor(Math.min(...curve.value.map((p) => p.responseMs)) / 10) * 10,
+          Math.ceil(Math.max(...curve.value.map((p) => p.responseMs)) / 10) * 10,
+        ]),
+        bands: [],
+        areas: [],
+        lines: [{ role: 'primary', points: points(curve.value) }],
+        references: [
+          { orientation: 'vertical', value: center, role: 'reference', label: `n = ${center}` },
+          {
+            orientation: 'horizontal',
+            value: at.value,
+            role: 'threshold',
+            label: `R(${center}) = ${formatValue(at.value)} ms`,
+          },
+        ],
+        markers: selected.map((point) => ({
+          x: point.users,
+          y: point.responseMs,
+          shape: point.users === center ? ('ring' as const) : ('dot' as const),
+          role: point.users === center ? ('tangent' as const) : ('primary' as const),
+        })),
+      },
+      legend: [
+        { kind: 'line', role: 'primary', label: 'R(n)' },
+        { kind: 'marker', role: 'primary', shape: 'dot', label: 'Aproximaciones laterales' },
+        { kind: 'marker', role: 'tangent', shape: 'ring', label: `Valor R(${center})` },
+      ],
+      table: {
+        columns: [
+          { label: 'n', unit: 'usuarios' },
+          { label: 'R(n)', unit: 'ms' },
+          { label: 'Relación' },
+        ],
+        rows: selected.map((point) => [point.users, point.responseMs, point.side]),
+      },
+      parameters: [{ label: 'Distancia bilateral', value: `${formatValue(distance)} usuarios` }],
+      domain: continuousDomain(),
+      scale: 'Lineal en ambos ejes.',
+      summary: `Los límites por ambos lados y el valor de la función coinciden en ${formatValue(at.value)} ms; R es continua en n = ${center}.`,
+      fileSlug: 'continuidad-n500',
+    });
+  },
+};

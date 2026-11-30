@@ -15,7 +15,7 @@ Para adaptar ServerLab cuando el grupo entregue las funciones definitivas. No ca
 | R′ > 0 y R″ > 0 (convexa)                                     | Escalas logarítmicas, textos de Derivadas, `audit.test.ts`               |
 | Asíntota vertical en C con límite +∞                          | `limits.ts` (resultado fijo), Límites, validaciones, gráficas            |
 | R(0) = B es el tiempo base                                    | Casos «sin solución» y «L = B»                                           |
-| T es lineal y A es su antiderivada con A(0) = 0               | `transfer.ts`, `integralTex.ts`, figuras de integrales                   |
+| Entrada y salida son lineales, el total es su suma y A(0) = 0 | `transfer.ts`, `integralTex.ts`, figuras de integrales                   |
 | Usuarios enteros de 0 a C − 1; tiempo continuo en [0, máximo] | `domain.ts`, `validation.ts`, controles                                  |
 
 Si alguno deja de cumplirse, es escenario B.
@@ -47,7 +47,7 @@ Los estados iniciales salen de `mathModelConfig.controls`; los rangos de Optimiz
 
 1. Editar `model.ts`: valores, `version` y, si cambia, `id`. Mantener `status: 'provisional'` hasta la confirmación.
 2. Revisar `controls` (valores iniciales y umbrales) dentro de los nuevos dominios; `validateModelConfig` sólo comprueba condiciones básicas.
-3. Revisar ejemplos fijos: [0,30] y [10,20] s, escenarios de 300 y 500 ms, 65 usuarios. La interfaz declara los que dejen de ser válidos, pero hay que decidir cuáles los sustituyen.
+3. Revisar ejemplos fijos: [0,30] y [10,20] s, escenarios de 300 y 500 ms, punto de continuidad 500 y cargas de ejemplo. La interfaz declara los que dejen de ser válidos, pero hay que decidir cuáles los sustituyen.
 4. Revisar decisiones de presentación que dependen de la forma numérica: distancias y ventana de los límites, ventana de la tangente, rangos de ejes y escalas logarítmicas.
 5. Ejecutar `npm run test:run`. **Es esperable que fallen** pruebas con valores literales.
 6. Actualizar los valores esperados sólo tras verificarlos de forma independiente.
@@ -76,7 +76,7 @@ Los estados iniciales salen de `mathModelConfig.controls`; los rangos de Optimiz
 ## Después de implementar
 
 1. `npm run typecheck`, `lint`, `format:check`, `test:run`, `build`, `test:e2e`.
-2. Revisar visualmente las 15 figuras y cada laboratorio.
+2. Revisar visualmente las 20 figuras y cada laboratorio.
 3. Regenerar el paquete académico (`ACADEMIC_PACKAGE=1`) y revisar su selección e interpretaciones en `tests/e2e/academic-package.spec.ts`.
 4. Actualizar el guion de exposición y las guías.
 5. Cambiar `status` y quitar «provisional» **sólo** con la confirmación del grupo; los textos que lo declaran están en la interfaz, las figuras y las fichas.

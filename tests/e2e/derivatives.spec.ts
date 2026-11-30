@@ -18,7 +18,7 @@ test('valida derivadas, controles y evidencia real', async ({ page }) => {
   await page.goto('/#/derivadas');
   await expect(page.getByRole('heading', { name: 'Laboratorio de derivadas' })).toBeVisible();
   await expect(page.getByRole('slider', { name: 'Usuarios del punto de análisis' })).toHaveValue(
-    '65',
+    '500',
   );
   for (const [name, viewport] of [
     ['derivatives-desktop-1440x900.png', { width: 1440, height: 900 }],
@@ -42,7 +42,7 @@ test('valida derivadas, controles y evidencia real', async ({ page }) => {
   const slider = page.getByRole('slider', { name: 'Usuarios del punto de análisis' });
   await slider.focus();
   await page.keyboard.press('End');
-  await expect(slider).toHaveValue('99');
+  await expect(slider).toHaveValue('999');
   await expect(page.getByText('No definido').first()).toBeVisible();
   await expect(page.locator('body')).not.toContainText('NaN');
   await expect(page.locator('body')).not.toContainText('Infinity');
@@ -52,7 +52,7 @@ test('valida derivadas, controles y evidencia real', async ({ page }) => {
   await page.getByRole('heading', { name: 'Derivación y convexidad' }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${evidence}/derivatives-mathematical-procedure.png` });
   await page.getByRole('link', { name: 'Ir al Dashboard' }).click();
-  await expect(page.getByRole('slider', { name: 'Usuarios concurrentes' })).toHaveValue('65');
+  await expect(page.getByRole('slider', { name: 'Usuarios concurrentes' })).toHaveValue('500');
   expect(errors).toEqual([]);
   expect(failed).toEqual([]);
 });

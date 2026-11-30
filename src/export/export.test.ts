@@ -41,11 +41,16 @@ const catalog = [
   'dashboard-response-time',
   'limits-zero-approach',
   'limits-capacity-approach',
+  'limits-continuity-500',
   'derivatives-tangent',
   'derivatives-first',
   'derivatives-second',
   'integrals-rate-area',
+  'integrals-inbound-rate',
+  'integrals-outbound-rate',
   'integrals-accumulated-data',
+  'integrals-inbound-accumulated',
+  'integrals-outbound-accumulated',
   'integrals-example-0-30',
   'integrals-example-10-20',
   'optimization-response-region',
@@ -56,9 +61,9 @@ const catalog = [
 ];
 
 describe('registro de figuras', () => {
-  it('contiene las 15 figuras con identificadores únicos y estables', () => {
+  it('contiene las 20 figuras con identificadores únicos y estables', () => {
     expect(figureRegistry.map((item) => item.id)).toEqual(catalog);
-    expect(new Set(figureRegistry.map((item) => item.name)).size).toBe(15);
+    expect(new Set(figureRegistry.map((item) => item.name)).size).toBe(20);
     for (const item of figureRegistry) expect(item.id).not.toMatch(/figura|[OID]-0\d/i);
   });
 
@@ -98,13 +103,13 @@ describe('registro de figuras', () => {
   it('rechaza identificadores y parámetros inválidos sin sustituirlos', () => {
     expect(resolveFigure('no-existe').ok).toBe(false);
     for (const [id, values] of [
-      ['dashboard-response-time', { users: 100 }],
+      ['dashboard-response-time', { users: 1000 }],
       ['dashboard-response-time', { users: 1.5 }],
       ['dashboard-response-time', { threshold: 42 }],
       ['limits-zero-approach', { distance: 0 }],
       ['derivatives-tangent', { users: Number.NaN }],
       ['integrals-rate-area', { a: -1, b: 10 }],
-      ['integrals-rate-area', { a: 0, b: 31 }],
+      ['integrals-rate-area', { a: 0, b: 61 }],
       ['optimization-response-region', { threshold: Number.POSITIVE_INFINITY }],
       ['optimization-threshold-capacity', { threshold: -5 }],
     ] as const)
@@ -118,7 +123,7 @@ describe('registro de figuras', () => {
   it('lee campos numéricos sin aceptar entradas ambiguas', () => {
     const spec = findDefinition('integrals-rate-area')!.parameters[0];
     expect(valueOf(parseParameter(spec, '7,25'))).toBe(7.25);
-    for (const text of ['', 'abc', '1.000', '5,', 'Infinity', '31'])
+    for (const text of ['', 'abc', '1.000', '5,', 'Infinity', '61'])
       expect(parseParameter(spec, text).ok, text).toBe(false);
   });
 });
@@ -132,22 +137,22 @@ describe('coherencia con el motor', () => {
     ]) {
       const { table } = figure(id);
       for (const row of table.rows) expect(row[1]).toBe(valueOf(responseTime(row[0] as number)));
-      expect(Math.max(...numbers(table, 0))).toBeLessThan(100);
+      expect(Math.max(...numbers(table, 0))).toBeLessThan(1000);
     }
     const near = figure('limits-capacity-approach');
     expect(near.chart.y.scale).toBe('log');
     expect(near.scale).toContain('logarítmico');
     expect(near.chart.references).toContainEqual(
-      expect.objectContaining({ orientation: 'vertical', value: 100, role: 'capacity' }),
+      expect.objectContaining({ orientation: 'vertical', value: 1000, role: 'capacity' }),
     );
-    expect(Math.max(...numbers(near.table, 0))).toBeCloseTo(99.99, 8);
+    expect(Math.max(...numbers(near.table, 0))).toBeCloseTo(999.99, 8);
     expect(near.notes.join(' ')).toContain('+∞');
     const zero = figure('limits-zero-approach');
     expect(Math.min(...numbers(zero.table, 0))).toBe(0);
     expect(zero.notes.join(' ')).toContain('por la derecha');
   });
 
-  it.each([0, 30, 65, 90, 99])('traza la tangente exacta en n = %s', (users) => {
+  it.each([0, 500, 900, 990, 999])('traza la tangente exacta en n = %s', (users) => {
     const built = figure('derivatives-tangent', { users });
     const line = valueOf(tangentLine(users));
     const point = built.table.rows.find((row) => row[0] === users)!;
@@ -217,7 +222,7 @@ describe('coherencia con el motor', () => {
     expect(built.chart.markers.some((m) => m.shape === 'square')).toBe(
       solution.responseAtNextUserMs !== undefined,
     );
-    expect(Math.max(...numbers(built.table, 0))).toBeLessThan(100);
+    expect(Math.max(...numbers(built.table, 0))).toBeLessThan(1000);
     for (const row of built.table.rows)
       expect(row[3]).toBe((row[0] as number) <= frontier ? 'sí' : 'no');
   });
@@ -245,8 +250,8 @@ describe('coherencia con el motor', () => {
 
   it('fija los parámetros de los ejemplos y escenarios', () => {
     expect(figure('integrals-example-10-20', { a: 1, b: 2 }).fileSlug).toBe('integral-10-20s');
-    expect(figure('optimization-scenario-300').notes[0]).toContain('m = 50');
-    expect(figure('optimization-scenario-500').notes[0]).toContain('m = 66');
+    expect(figure('optimization-scenario-300').notes[0]).toContain('m = 333');
+    expect(figure('optimization-scenario-500').notes[0]).toContain('m = 500');
   });
 });
 
@@ -366,7 +371,7 @@ describe('CSV', () => {
     },
   );
 
-  it('exporta los datos originales de las 15 figuras', () => {
+  it('exporta los datos originales de las 20 figuras', () => {
     for (const id of catalog) {
       const built = figure(id);
       const lines = valueOf(toCsv(built.table)).trimEnd().split('\r\n');
@@ -374,7 +379,7 @@ describe('CSV', () => {
       expect(lines[0]).toContain('(');
     }
     const csv = valueOf(toCsv(figure('optimization-integer-verification').table));
-    expect(csv).toContain(`66,${valueOf(responseTime(66))},500,máximo entero factible`);
+    expect(csv).toContain('500,500,500,máximo entero factible');
   });
 });
 
@@ -382,7 +387,7 @@ describe('nombres, metadatos y paquete', () => {
   it('genera nombres válidos en Windows y reconocibles', () => {
     expect(slugify('Límite: carga <inicial> 7,25 s')).toBe('limite-carga-inicial-7p25-s');
     expect(exportFileName(figure('dashboard-response-time').fileSlug, 'png')).toBe(
-      'serverlab-tiempo-respuesta-n65.png',
+      'serverlab-tiempo-respuesta-n500.png',
     );
     expect(exportFileName(figure('integrals-example-0-30').fileSlug, 'png')).toBe(
       'serverlab-integral-0-30s.png',
@@ -399,7 +404,7 @@ describe('nombres, metadatos y paquete', () => {
       'serverlab-segunda-derivada-tema-oscuro.svg',
     );
     const names = catalog.map((id) => exportFileName(figure(id).fileSlug, 'png'));
-    expect(new Set(names).size).toBe(15);
+    expect(new Set(names).size).toBe(20);
     for (const name of names) expect(name).toMatch(/^serverlab-[a-z0-9-]+\.png$/);
   });
 
@@ -411,7 +416,7 @@ describe('nombres, metadatos y paquete', () => {
       't: tiempo transcurrido (s)',
       'Límite inferior a: 10 s',
       'Dominio:',
-      'T(t) = 5 + 0,2t',
+      'T(t) = 5 + 0,12t',
       mathModelConfig.version,
       'Escala gráfica:',
       authorshipNote,

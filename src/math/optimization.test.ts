@@ -42,17 +42,17 @@ function expectContract(threshold: number, expected: number) {
   const { maximumIntegerUsers: m, continuousIntersectionUsers: frontier } = result;
   expect(m).toBe(expected);
   expect(response(m)).toBeLessThanOrEqual(threshold);
-  if (m < 99) {
+  if (m < 999) {
     expect(response(m + 1)).toBeGreaterThan(threshold);
     expect(result.responseAtNextUserMs).toBe(response(m + 1));
     expect(frontier).toBeLessThan(m + 1);
   } else expect(result.responseAtNextUserMs).toBeUndefined();
   expect(frontier).toBeGreaterThanOrEqual(m);
-  expect(frontier).toBeLessThan(100);
+  expect(frontier).toBeLessThan(1000);
   expect(Number.isFinite(frontier)).toBe(true);
 }
 
-const users = Array.from({ length: 100 }, (_, n) => n);
+const users = Array.from({ length: 1000 }, (_, n) => n);
 
 describe('precisión en las fronteras L = R(n)', () => {
   it.each(users)('L = R(%s) admite exactamente n', (n) => {
@@ -78,13 +78,13 @@ describe('precisión en las fronteras L = R(n)', () => {
 });
 
 describe('umbrales extremos y no válidos', () => {
-  it.each([19900.5, 1e12, 1e20, 1e300, 1e308, Number.MAX_VALUE])(
+  it.each([399700.5, 1e12, 1e20, 1e300, 1e308, Number.MAX_VALUE])(
     'no desborda ni alcanza la capacidad: L = %s',
     (threshold) => {
-      expectContract(threshold, 99);
-      const figure = buildResponseFigure(threshold, 65);
+      expectContract(threshold, 999);
+      const figure = buildResponseFigure(threshold, 500);
       expect(figure.ok).toBe(true);
-      if (figure.ok) expect(figure.value.data.every((point) => point.users < 100)).toBe(true);
+      if (figure.ok) expect(figure.value.data.every((point) => point.users < 1000)).toBe(true);
     },
   );
 
@@ -125,7 +125,7 @@ describe('coherencia de los consumidores', () => {
       expect(feasible(step.thresholdMs).maximumIntegerUsers).toBe(step.maximumUsers);
   });
 
-  it.each([2, 13, 49, 87])('figuras y snapshot usan n = %s en su frontera', (n) => {
+  it.each([2, 130, 490, 870])('figuras y snapshot usan n = %s en su frontera', (n) => {
     const threshold = response(n);
     const region = buildResponseFigure(threshold, n);
     if (!region.ok) throw new Error(region.error.message);

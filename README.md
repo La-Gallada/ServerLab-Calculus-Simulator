@@ -10,13 +10,15 @@ III Cuatrimestre, 2026.
 
 Proyecto estudiantil: no es un producto oficial de la universidad ni cuenta con su aval.
 
+Desde M11 usa el modelo del Grupo #4: `R(n) = 100 + 400n/(1000 − n)` y flujos de entrada, salida y total entre 0 y 60 s ([alineación](docs/M11-MATHEMATICAL-ALIGNMENT.md)). El sitio publicado puede conservar el modelo anterior.
+
 > Los resultados de la aplicación no son mediciones de un servidor real. El modelo matemático es provisional y está pendiente de confirmación por el grupo.
 
 ## Estado
 
 Sitio público: <https://serverlab-calculus-simulator.pages.dev/> (puede ir por detrás de la rama local).
 
-Versión candidata `1.0.0-rc.1`: aplicación completa (Dashboard, laboratorios de Límites, Derivadas, Integrales y Optimización, exportación de 15 figuras en PNG, SVG y CSV) y preparada para publicación estática. **No es la entrega académica definitiva** y no hay etiquetas ni releases.
+Versión candidata `1.0.0-rc.1`: aplicación completa (Dashboard, laboratorios de Límites, Derivadas, Integrales y Optimización, exportación de 20 figuras en PNG, SVG y CSV) y preparada para publicación estática. **No es la entrega académica definitiva** y no hay etiquetas ni releases.
 
 ## Documentación
 
@@ -26,7 +28,7 @@ Versión candidata `1.0.0-rc.1`: aplicación completa (Dashboard, laboratorios d
 | Modelo      | [Modelo matemático](docs/MATHEMATICAL-MODEL.md) · [cómo actualizarlo](docs/MODEL-UPDATE-GUIDE.md)                                                              |
 | Publicación | [Cloudflare Pages](docs/DEPLOYMENT-CLOUDFLARE.md) · [checklist y recuperación](docs/RELEASE-CHECKLIST.md) · [revisión previa al push](docs/PRE-PUSH-REVIEW.md) |
 | Exportación | [Sistema](docs/EXPORT-SYSTEM.md) · [catálogo](docs/ACADEMIC-FIGURES-CATALOG.md)                                                                                |
-| Auditoría   | [Hallazgos](docs/AUDIT-FINAL.md) · [rendimiento](docs/PERFORMANCE-REPORT.md) · [informe M10](docs/M10-IMPLEMENTATION-REPORT.md)                                |
+| Auditoría   | [Hallazgos](docs/AUDIT-FINAL.md) · [rendimiento](docs/PERFORMANCE-REPORT.md) · [informe M11](docs/M11-IMPLEMENTATION-REPORT.md)                                |
 
 ## Versionado
 

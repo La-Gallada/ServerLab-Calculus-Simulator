@@ -29,7 +29,7 @@ export function IntegralChart({ figure }: { figure: IntegralFigure }) {
   const maximum = mathModelConfig.transfer.maximumTimeSeconds;
   const ticks = Array.from({ length: Math.floor(maximum / tickStep) + 1 }, (_, i) => i * tickStep);
   const isRate = figure.kind === 'rate';
-  const peakRate = transferRate(maximum);
+  const peakRate = transferRate(maximum, undefined, figure.flow);
   const rateCeiling = peakRate.ok ? Math.ceil(peakRate.value) + 1 : 0;
   const atA = figure.data.find((point) => point.seconds === a);
   const atB = figure.data.find((point) => point.seconds === b);

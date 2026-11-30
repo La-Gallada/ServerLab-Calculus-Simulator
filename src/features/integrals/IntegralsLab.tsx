@@ -6,19 +6,25 @@ import { Card } from '../../components/ui/Card';
 import { Formula } from '../../components/ui/Formula';
 import { mathModelConfig } from '../../config/model';
 import { evenSteps, maximumTransferSeconds } from '../../config/domain';
-import { accumulatedData, formatters, transferRate, transferredData } from '../../math';
+import {
+  accumulatedData,
+  formatters,
+  transferRate,
+  transferredData,
+  type TransferFlow,
+} from '../../math';
 import { useSimulation } from '../../state/useSimulation';
 import { ExampleApplication } from './ExampleApplication';
 import { IntegralChart } from './IntegralChart';
 import { buildIntegralFigure, exampleApplications, type FigureKind } from './integralFigures';
 import {
-  accumulationTex,
   definiteIntegralTex,
   differenceTex,
   evaluationTex,
   fundamentalTheoremTex,
   integrandStepTex,
-  rateTex,
+  flowAccumulationTex,
+  flowRateTex,
   resultTex,
 } from './integralTex';
 import { LimitControl } from './LimitControl';
@@ -62,6 +68,7 @@ export function IntegralsLab() {
   /** Cuenta las acciones que fijan el intervalo y descartan borradores de texto. */
   const [revision, setRevision] = useState(0);
   const [mode, setMode] = useState<FigureKind>('rate');
+  const [flow, setFlow] = useState<TransferFlow>('total');
   const maximum = maximumTransferSeconds;
   const context = `${a}|${b}|${revision}`;
 
@@ -70,14 +77,30 @@ export function IntegralsLab() {
     setRevision((current) => current + 1);
   }
 
-  const total = transferredData(a, b);
-  const startRate = transferRate(a);
-  const endRate = transferRate(b);
-  const startTotal = accumulatedData(a);
-  const endTotal = accumulatedData(b);
-  const figure = useMemo(() => buildIntegralFigure(mode, a, b), [mode, a, b]);
+  const total = transferredData(a, b, undefined, flow);
+  const startRate = transferRate(a, undefined, flow);
+  const endRate = transferRate(b, undefined, flow);
+  const startTotal = accumulatedData(a, undefined, flow);
+  const endTotal = accumulatedData(b, undefined, flow);
+  const inbound = transferredData(a, b, undefined, 'inbound');
+  const outbound = transferredData(a, b, undefined, 'outbound');
+  const totalAll = transferredData(a, b);
+  const figure = useMemo(
+    () => buildIntegralFigure(mode, a, b, undefined, flow),
+    [mode, a, b, flow],
+  );
 
-  if (!total.ok || !startRate.ok || !endRate.ok || !startTotal.ok || !endTotal.ok || !figure.ok)
+  if (
+    !total.ok ||
+    !startRate.ok ||
+    !endRate.ok ||
+    !startTotal.ok ||
+    !endTotal.ok ||
+    !inbound.ok ||
+    !outbound.ok ||
+    !totalAll.ok ||
+    !figure.ok
+  )
     return <p role="alert">No fue posible calcular el análisis integral.</p>;
 
   const data = formatters.megabytes(total.value);
@@ -122,11 +145,11 @@ export function IntegralsLab() {
         </div>
         <div className="integrals-formula__grid">
           <div>
-            <Formula expression={rateTex} label="función de tasa de transferencia" />
+            <Formula expression={flowRateTex(flow)} label="función de tasa de transferencia" />
             <p>Tasa instantánea en MB/s.</p>
           </div>
           <div>
-            <Formula expression={accumulationTex} label="función de datos acumulados" />
+            <Formula expression={flowAccumulationTex(flow)} label="función de datos acumulados" />
             <p>Cantidad acumulada desde t = 0, en MB.</p>
           </div>
           <div>
@@ -140,24 +163,27 @@ export function IntegralsLab() {
       </Card>
 
       <section className="integral-metrics" aria-label="Indicadores del intervalo">
-        <Metric label="Datos transferidos" value={data} detail="D(a,b), cantidad acumulada" />
+        <Metric
+          label="Datos recibidos"
+          value={formatters.megabytes(inbound.value)}
+          detail="Flujo de entrada"
+        />
+        <Metric
+          label="Datos enviados"
+          value={formatters.megabytes(outbound.value)}
+          detail="Flujo de salida"
+          tone="violet"
+        />
+        <Metric
+          label="Datos totales"
+          value={formatters.megabytes(totalAll.value)}
+          detail="Entrada + salida"
+        />
         <Metric
           label="Duración del intervalo"
           value={duration}
           detail={`b − a, de ${from} a ${to}`}
           tone="cyan"
-        />
-        <Metric
-          label="Tasa inicial"
-          value={formatters.megabytesPerSecond(startRate.value)}
-          detail="T(a), tasa instantánea"
-          tone="violet"
-        />
-        <Metric
-          label="Tasa final"
-          value={formatters.megabytesPerSecond(endRate.value)}
-          detail="T(b), tasa instantánea"
-          tone="amber"
         />
       </section>
 
@@ -181,6 +207,25 @@ export function IntegralsLab() {
                 </button>
               ))}
             </div>
+          </div>
+          <div className="segmented" role="group" aria-label="Flujo de transferencia">
+            {(
+              [
+                ['inbound', 'Entrada'],
+                ['outbound', 'Salida'],
+                ['total', 'Total'],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={flow === id}
+                className={flow === id ? 'selected' : ''}
+                onClick={() => setFlow(id)}
+              >
+                {label}
+              </button>
+            ))}
           </div>
           <figure
             id={figure.value.id}
@@ -293,8 +338,8 @@ export function IntegralsLab() {
               </thead>
               <tbody>
                 {referenceTimes.map((seconds) => {
-                  const rate = transferRate(seconds);
-                  const accumulated = accumulatedData(seconds);
+                  const rate = transferRate(seconds, undefined, flow);
+                  const accumulated = accumulatedData(seconds, undefined, flow);
                   const inside = seconds >= a && seconds <= b;
                   const role =
                     seconds === a && seconds === b
@@ -348,11 +393,11 @@ export function IntegralsLab() {
             </li>
             <li>
               Función integrando.
-              <Formula expression={integrandStepTex(a, b)} label="integrando" />
+              <Formula expression={integrandStepTex(a, b, flow)} label="integrando" />
             </li>
             <li>
               Antiderivada.
-              <Formula expression={accumulationTex} label="antiderivada de la tasa" />
+              <Formula expression={flowAccumulationTex(flow)} label="antiderivada de la tasa" />
             </li>
             <li>
               Evaluación mediante el teorema fundamental.
@@ -364,14 +409,14 @@ export function IntegralsLab() {
             <li>
               Sustitución del límite superior.
               <Formula
-                expression={evaluationTex(b, endTotal.value)}
+                expression={evaluationTex(b, endTotal.value, flow)}
                 label="sustitución del límite superior"
               />
             </li>
             <li>
               Sustitución del límite inferior.
               <Formula
-                expression={evaluationTex(a, startTotal.value)}
+                expression={evaluationTex(a, startTotal.value, flow)}
                 label="sustitución del límite inferior"
               />
             </li>

@@ -38,15 +38,37 @@ export function LimitsLab() {
   const base = mathModelConfig.response.baseResponseMs;
   const coefficient = mathModelConfig.response.growthCoefficientMs;
   const isZero = caseId === 'zero';
-  const limit = isZero ? limitAtZeroFromRight() : limitAtCapacityFromLeft();
+  const isContinuity = caseId === 'continuity';
+  const continuityPoint = capacity / 2;
+  const continuityResponse = responseTime(continuityPoint);
+  const limit = isZero
+    ? limitAtZeroFromRight()
+    : isContinuity
+      ? {
+          kind: 'finite' as const,
+          value: continuityResponse.ok ? continuityResponse.value : base,
+          unit: 'ms' as const,
+        }
+      : limitAtCapacityFromLeft();
   const tableRows = useMemo(
     () =>
       distances.map((distance) => {
-        const users = isZero ? distance : capacity - distance;
+        const users = isZero
+          ? distance
+          : isContinuity
+            ? continuityPoint - distance
+            : capacity - distance;
         const result = responseTime(users);
-        return { distance, users, responseMs: result.ok ? result.value : null };
+        const right = isContinuity ? responseTime(continuityPoint + distance) : null;
+        return {
+          distance,
+          users,
+          responseMs: result.ok ? result.value : null,
+          rightUsers: continuityPoint + distance,
+          rightResponseMs: right?.ok ? right.value : null,
+        };
       }),
-    [capacity, isZero],
+    [capacity, continuityPoint, isContinuity, isZero],
   );
   const selected = tableRows.find((row) => row.distance === selectedDistance) ?? tableRows[0];
   const curve = useMemo(() => {
@@ -57,7 +79,9 @@ export function LimitsLab() {
   const formula = `R(n) = ${base} + \\frac{${coefficient}n}{${capacity}-n}`;
   const limitFormula = isZero
     ? `\\lim_{n \\to 0^+} R(n) = ${base}\\,\\mathrm{ms}`
-    : `\\lim_{n \\to ${capacity}^{-}} R(n) = +\\infty`;
+    : isContinuity
+      ? `\\lim_{n \\to ${continuityPoint}}R(n)=R(${continuityPoint})=${formatContinuous(limit.kind === 'finite' ? limit.value : base)}\\,\\mathrm{ms}`
+      : `\\lim_{n \\to ${capacity}^{-}} R(n) = +\\infty`;
   const procedure = isZero
     ? [
         `Identificamos R(n) y su dominio continuo: 0 ≤ n < ${capacity}.`,
@@ -66,14 +90,22 @@ export function LimitsLab() {
         `El término fraccionario es 0, por lo que el resultado es ${base} ms.`,
         'El límite representa el tiempo base del modelo hipotético con carga casi nula.',
       ]
-    : [
-        `Estudiamos n acercándose a ${capacity} exclusivamente por valores inferiores.`,
-        `El numerador ${coefficient}n se aproxima a un valor positivo cercano a ${formatContinuous(coefficient * capacity)}.`,
-        `El denominador ${capacity} − n se aproxima a 0 mediante valores positivos.`,
-        'Un cociente positivo entre un valor positivo muy pequeño crece sin cota.',
-        `Por tanto, el límite es +∞ y n = ${capacity} es una asíntota vertical, no una evaluación.`,
-        'Describe una saturación idealizada del modelo, no un tiempo medido en un servidor real.',
-      ];
+    : isContinuity
+      ? [
+          `El punto ${continuityPoint} pertenece al dominio continuo porque es menor que ${capacity}.`,
+          `El denominador ${capacity} − ${continuityPoint} es distinto de cero, por lo que se aplica sustitución directa.`,
+          `R(${continuityPoint}) = ${base} + (${coefficient} · ${continuityPoint})/(${capacity} − ${continuityPoint}) = ${formatContinuous(limit.kind === 'finite' ? limit.value : base)} ms.`,
+          'Los límites por la izquierda y por la derecha coinciden con el valor de la función.',
+          'La continuidad conecta este caso con el umbral académico de optimización, sin representar una medición real.',
+        ]
+      : [
+          `Estudiamos n acercándose a ${capacity} exclusivamente por valores inferiores.`,
+          `El numerador ${coefficient}n se aproxima a un valor positivo cercano a ${formatContinuous(coefficient * capacity)}.`,
+          `El denominador ${capacity} − n se aproxima a 0 mediante valores positivos.`,
+          'Un cociente positivo entre un valor positivo muy pequeño crece sin cota.',
+          `Por tanto, el límite es +∞ y n = ${capacity} es una asíntota vertical, no una evaluación.`,
+          'Describe una saturación idealizada del modelo, no un tiempo medido en un servidor real.',
+        ];
 
   function changeCase(next: LimitCase) {
     setCaseId(next);
@@ -131,21 +163,31 @@ export function LimitsLab() {
               <small>n → 0⁺</small>
             </button>
             <button
-              aria-checked={!isZero}
-              className={!isZero ? 'selected' : ''}
+              aria-checked={caseId === 'capacity'}
+              className={caseId === 'capacity' ? 'selected' : ''}
               onClick={() => changeCase('capacity')}
               role="radio"
             >
               Capacidad
               <small>n → {capacity}⁻</small>
             </button>
+            <button
+              aria-checked={isContinuity}
+              className={isContinuity ? 'selected' : ''}
+              onClick={() => changeCase('continuity')}
+              role="radio"
+            >
+              Continuidad <small>n → {continuityPoint}</small>
+            </button>
           </div>
           <div
-            className={`limit-result ${isZero ? 'limit-result--finite' : 'limit-result--infinite'}`}
+            className={`limit-result ${isZero || isContinuity ? 'limit-result--finite' : 'limit-result--infinite'}`}
           >
             <InfinityIcon aria-hidden="true" />
             <div>
-              <span>Resultado del límite lateral</span>
+              <span>
+                {isContinuity ? 'Resultado del límite bilateral' : 'Resultado del límite lateral'}
+              </span>
               <strong>
                 {limit.kind === 'finite' ? `${formatContinuous(limit.value)} ${limit.unit}` : '+∞'}
               </strong>
@@ -158,11 +200,17 @@ export function LimitsLab() {
         <Card className="limits-chart-card">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">Figura L-{isZero ? '01' : '02'}</p>
-              <h2>{isZero ? 'Aproximación a la carga inicial' : 'Aproximación a la capacidad'}</h2>
+              <p className="eyebrow">Figura L-{isZero ? '01' : isContinuity ? '03' : '02'}</p>
+              <h2>
+                {isZero
+                  ? 'Aproximación a la carga inicial'
+                  : isContinuity
+                    ? `Continuidad en n = ${continuityPoint}`
+                    : 'Aproximación a la capacidad'}
+              </h2>
             </div>
             <span className="chart-scale">
-              {isZero ? 'Escala lineal' : 'Escala logarítmica en Y'}
+              {isZero || isContinuity ? 'Escala lineal' : 'Escala logarítmica en Y'}
             </span>
           </div>
           <div className="limits-chart" aria-label="Gráfica del límite de tiempo de respuesta">
@@ -172,7 +220,13 @@ export function LimitsLab() {
                 <XAxis
                   dataKey="users"
                   type="number"
-                  domain={isZero ? [0, 15] : [capacity - 20, capacity]}
+                  domain={
+                    isZero
+                      ? [0, Math.min(15, capacity * 0.1)]
+                      : isContinuity
+                        ? [capacity * 0.48, capacity * 0.52]
+                        : [capacity - Math.min(20, capacity * 0.1), capacity]
+                  }
                   tickFormatter={(value) => formatContinuous(value, 2)}
                   label={{
                     value: 'Usuarios concurrentes (n)',
@@ -183,7 +237,7 @@ export function LimitsLab() {
                 />
                 <YAxis
                   dataKey="responseMs"
-                  scale={isZero ? 'auto' : 'log'}
+                  scale={isZero || isContinuity ? 'auto' : 'log'}
                   domain={isZero ? ['auto', 'auto'] : ['auto', 'auto']}
                   width={76}
                   tickFormatter={(value) => formatContinuous(Number(value), 0)}
@@ -205,12 +259,30 @@ export function LimitsLab() {
                   }}
                 />
                 <Legend verticalAlign="top" height={32} />
-                <ReferenceLine
-                  x={verticalAsymptote()}
-                  stroke="#ef4444"
-                  strokeDasharray="4 4"
-                  label={{ value: `C = ${capacity}`, position: 'insideTopRight', fill: '#fca5a5' }}
-                />
+                {!isContinuity && (
+                  <ReferenceLine
+                    x={verticalAsymptote()}
+                    stroke="#ef4444"
+                    strokeDasharray="4 4"
+                    label={{
+                      value: `C = ${capacity}`,
+                      position: 'insideTopRight',
+                      fill: '#fca5a5',
+                    }}
+                  />
+                )}
+                {isContinuity && (
+                  <ReferenceLine
+                    x={continuityPoint}
+                    stroke="#8b5cf6"
+                    strokeDasharray="4 4"
+                    label={{
+                      value: `n = ${continuityPoint}`,
+                      position: 'insideTopRight',
+                      fill: '#c4b5fd',
+                    }}
+                  />
+                )}
                 <ReferenceLine x={selected.users} stroke="#f59e0b" strokeDasharray="5 4" />
                 {selected.responseMs !== null && (
                   <ReferenceLine y={selected.responseMs} stroke="#f59e0b" strokeDasharray="2 4" />
@@ -230,10 +302,18 @@ export function LimitsLab() {
           <p className="chart-note">
             {isZero
               ? `La escala lineal permite observar el acercamiento a ${base} ms.`
-              : 'La escala logarítmica permite comparar valores muy grandes cerca de la asíntota sin alterar los datos.'}
+              : isContinuity
+                ? 'Las aproximaciones laterales y el valor de la función coinciden en el punto continuo.'
+                : 'La escala logarítmica permite comparar valores muy grandes cerca de la asíntota sin alterar los datos.'}
           </p>
           <ExportButton
-            figureId={isZero ? 'limits-zero-approach' : 'limits-capacity-approach'}
+            figureId={
+              isZero
+                ? 'limits-zero-approach'
+                : isContinuity
+                  ? 'limits-continuity-500'
+                  : 'limits-capacity-approach'
+            }
             values={{ distance: selectedDistance }}
             label="Exportar gráfica principal"
           />
@@ -266,6 +346,12 @@ export function LimitsLab() {
                 ? 'No disponible'
                 : `${formatResponse(selected.responseMs)} ms`}
             </span>
+            {isContinuity && selected.rightResponseMs !== null && (
+              <span>
+                Por la derecha: n = {formatContinuous(selected.rightUsers, 4)}, R(n) ={' '}
+                {formatResponse(selected.rightResponseMs)} ms
+              </span>
+            )}
           </div>
         </Card>
       </section>
@@ -288,6 +374,8 @@ export function LimitsLab() {
                   <th>Distancia</th>
                   <th>n continuo</th>
                   <th>R(n)</th>
+                  {isContinuity && <th>n por la derecha</th>}
+                  {isContinuity && <th>R(n) por la derecha</th>}
                 </tr>
               </thead>
               <tbody>
@@ -310,6 +398,14 @@ export function LimitsLab() {
                         ? 'No disponible'
                         : `${formatResponse(row.responseMs)} ms`}
                     </td>
+                    {isContinuity && <td>{formatContinuous(row.rightUsers, 4)}</td>}
+                    {isContinuity && (
+                      <td>
+                        {row.rightResponseMs === null
+                          ? 'No disponible'
+                          : `${formatResponse(row.rightResponseMs)} ms`}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -325,7 +421,9 @@ export function LimitsLab() {
             label={
               isZero
                 ? `límite de R de n cuando n tiende a cero por la derecha es ${base} milisegundos`
-                : `límite de R de n cuando n tiende a ${capacity} por la izquierda es infinito positivo`
+                : isContinuity
+                  ? `límite bilateral de R en ${continuityPoint} igual al valor de la función`
+                  : `límite de R de n cuando n tiende a ${capacity} por la izquierda es infinito positivo`
             }
           />
           <ol>
@@ -341,22 +439,31 @@ export function LimitsLab() {
           <ServerCog aria-hidden="true" />
           <div>
             <p className="eyebrow">Interpretación académica</p>
-            <h2>{isZero ? 'Tiempo base del modelo' : 'Margen antes de la capacidad'}</h2>
+            <h2>
+              {isZero
+                ? 'Tiempo base del modelo'
+                : isContinuity
+                  ? 'Continuidad y umbral académico'
+                  : 'Margen antes de la capacidad'}
+            </h2>
             <p>
               {isZero
                 ? `El límite de ${base} ms describe el valor base supuesto por el modelo cuando la carga se aproxima a cero. No afirma una medición real con cero usuarios.`
-                : 'El crecimiento sin cota señala que se necesitan márgenes operativos antes de la capacidad de referencia. El infinito es un resultado matemático, no una métrica de un servidor real.'}
+                : isContinuity
+                  ? `En n = ${continuityPoint}, los límites laterales y R(n) coinciden en ${formatContinuous(limit.kind === 'finite' ? limit.value : base)} ms. Ese valor coincide con el umbral de 500 ms adoptado como criterio del escenario académico.`
+                  : 'El crecimiento sin cota señala que se necesitan márgenes operativos antes de la capacidad de referencia. El infinito es un resultado matemático, no una métrica de un servidor real.'}
             </p>
           </div>
         </Card>
         <Card className="systems-card">
           <p className="eyebrow">Ingeniería en Sistemas</p>
-          <h2>Dos aplicaciones de límites</h2>
+          <h2>Tres aplicaciones de límites</h2>
           <ul>
             <li>Estimar el comportamiento base al iniciar una carga hipotética.</li>
             <li>
               Identificar condiciones cercanas a saturación y justificar umbrales conservadores.
             </li>
+            <li>Comprobar continuidad en la carga de 500 usuarios y su relación con el umbral.</li>
           </ul>
           <p>
             Este análisis es educativo y provisional; no sustituye una prueba de carga sobre

@@ -1,6 +1,6 @@
 # Guía de entrega académica
 
-**Estado: pendiente.** ServerLab es una versión candidata (`1.0.0-rc.1`). El modelo matemático es provisional hasta que el grupo confirme sus secciones; este material no es la entrega definitiva.
+**Estado: pendiente.** ServerLab es una versión candidata (`1.0.0-rc.1`). Desde M11 el modelo coincide con las funciones del documento del grupo, pero sigue provisional hasta su aprobación final; este material no es la entrega definitiva.
 
 Desarrollado por el Grupo #4. Proyecto de Investigación de Cálculo I. Ingeniería en Sistemas. Universidad Latina de Costa Rica. III Cuatrimestre, 2026. Proyecto estudiantil: no es un producto oficial de la universidad.
 
@@ -28,18 +28,18 @@ Mostrar de forma interactiva cómo los límites, las derivadas, las integrales y
 | Derivadas     | R, R′, R″, recta tangente e incremento discreto                                          |
 | Integrales    | Área bajo T(t), datos acumulados e integrales definidas                                  |
 | Optimización  | Región factible, frontera continua, máximo entero y verificación                         |
-| Exportaciones | 15 figuras en PNG, SVG y CSV con ficha académica                                         |
+| Exportaciones | 20 figuras en PNG, SVG y CSV con ficha académica                                         |
 | Acerca de     | Autoría, alcance, modelo y limitaciones                                                  |
 
 ## Modelo vigente (provisional)
 
-Fuente: [MATHEMATICAL-MODEL.md](MATHEMATICAL-MODEL.md). Identificador `serverlab-response-transfer-v1`, versión `provisional-2026-11`.
+Fuente: [MATHEMATICAL-MODEL.md](MATHEMATICAL-MODEL.md). Identificador `serverlab-group4-response-transfer-v2`, versión `group4-alignment-2026-11`.
 
-- Tiempo de respuesta: `R(n) = 100 + 200n/(100 − n)`, con `0 ≤ n < 100`.
-- `R′(n) = 20 000/(100 − n)²` y `R″(n) = 40 000/(100 − n)³`.
-- Tasa de transferencia: `T(t) = 5 + 0,2t`, con `0 ≤ t ≤ 30`.
-- Datos acumulados: `A(t) = 5t + 0,1t²`; datos en un intervalo: `D(a,b) = A(b) − A(a)`.
-- Máximo de usuarios: mayor entero con `R(n) ≤ L`; frontera continua `n* = 100(L − 100)/(L + 100)` si `L ≥ 100`.
+- Tiempo de respuesta: `R(n) = 100 + 400n/(1000 − n)`, con `0 ≤ n < 1000`.
+- `R′(n) = 400 000/(1000 − n)²` y `R″(n) = 800 000/(1000 − n)³`.
+- Transferencia, con `0 ≤ t ≤ 60`: entrada `1 + 0,02t`, salida `4 + 0,10t`, total `5 + 0,12t` MB/s.
+- Datos en `[0, 60]`: 96 MB recibidos, 420 MB enviados, 516 MB totales; `D(a,b) = A(b) − A(a)`.
+- Máximo de usuarios: mayor entero con `R(n) ≤ L`; frontera continua `n* = 1000(L − 100)/(L + 300)` si `L ≥ 100`.
 
 | Símbolo | Significado                     | Unidad      |
 | ------- | ------------------------------- | ----------- |
@@ -56,7 +56,7 @@ Fuente: [MATHEMATICAL-MODEL.md](MATHEMATICAL-MODEL.md). Identificador `serverlab
 
 - Las funciones se eligieron como hipótesis; no se ajustaron a datos de ningún servidor.
 - Un resultado describe el modelo, no una prueba de carga ni monitoreo.
-- La asíntota en 100 usuarios es una idealización: no predice una caída real.
+- La asíntota en 1 000 usuarios es una idealización: no predice una caída real.
 - No se modelan CPU, memoria, red, costos ni almacenamiento.
 - Superar un umbral significa incumplir un objetivo, no que el servidor falle.
 
@@ -75,38 +75,17 @@ Fuente: [MATHEMATICAL-MODEL.md](MATHEMATICAL-MODEL.md). Identificador `serverlab
 
 ## Selección recomendada
 
-El catálogo completo ([15 figuras](ACADEMIC-FIGURES-CATALOG.md)) sigue disponible. No es obligatorio usar todas.
-
-| #   | Figura                        | Clasificación  | Exposición |
-| --- | ----------------------------- | -------------- | ---------- |
-| 1   | Respuesta según usuarios      | Esencial       | sí         |
-| 2   | Límite de carga inicial       | Complementaria |            |
-| 3   | Límite cercano a la capacidad | Esencial       | sí         |
-| 4   | Función y recta tangente      | Esencial       | sí         |
-| 5   | Primera derivada              | Complementaria |            |
-| 6   | Segunda derivada              | Complementaria |            |
-| 7   | Integral de 0 a 30 s          | Complementaria |            |
-| 8   | Integral de 10 a 20 s         | Esencial       | sí         |
-| 9   | Datos acumulados              | Complementaria |            |
-| 10  | Región factible               | Esencial       | sí         |
-| 11  | Verificación de la solución   | Esencial       | sí         |
-| 12  | Umbral frente a capacidad     | Complementaria |            |
-
-Redundantes con parámetros iniciales: «Tasa de transferencia» (igual a la 7) y «Escenario de 500 ms» (igual a la 10). «Escenario de 300 ms» sirve si se comparan objetivos.
+El [catálogo](ACADEMIC-FIGURES-CATALOG.md) tiene 20 figuras. La selección definitiva queda **pendiente**: se decidirá al preparar el paquete final. Como mínimo conviene cubrir respuesta, los tres límites, la recta tangente, los tres flujos de transferencia y la región factible con su verificación.
 
 ## Paquete local
 
-[academic-delivery/](academic-delivery/README.md) reúne las 12 figuras (PNG, SVG, CSV estándar y regional, ficha), un índice con interpretaciones y el código QR. El ZIP `docs/academic-delivery/serverlab-grupo4-paquete-academico-provisional.zip` se genera localmente y no se versiona:
-
-```powershell
-npm run build; $env:ACADEMIC_PACKAGE='1'; npx playwright test academic-package; Remove-Item Env:ACADEMIC_PACKAGE
-```
+[academic-delivery/](academic-delivery/README.md) contiene el paquete generado en M10 con el **modelo anterior**: no debe usarse. El paquete con el modelo actual todavía no se ha generado.
 
 ## Pendiente de confirmar con el grupo
 
 - [ ] Funciones, coeficientes y dominios definitivos.
 - [ ] Unidades y supuestos redactados en el documento.
-- [ ] Ejemplos académicos (65 usuarios, 300 y 500 ms, intervalos de 0–30 y 10–20 s).
+- [ ] Ejemplos académicos (500 usuarios, 300 y 500 ms, intervalos de 0–60, 0–30 y 10–20 s).
 - [ ] Figuras finales y su numeración.
 - [ ] Requisitos de formato, citas y duración de la exposición.
 - [ ] Política del curso sobre el apoyo de herramientas de IA y cómo declararlo.

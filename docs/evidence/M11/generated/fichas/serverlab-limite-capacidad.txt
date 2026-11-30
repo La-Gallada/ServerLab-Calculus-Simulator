@@ -1,0 +1,20 @@
+Título: Límite del tiempo de respuesta cuando la carga se aproxima a la capacidad por la izquierda
+Descripción: Crecimiento sin cota de R(n) cuando la carga se aproxima a la capacidad con valores menores.
+Variables y unidades:
+- n: usuarios concurrentes (usuarios)
+- R(n): tiempo de respuesta (ms)
+Parámetros utilizados:
+- Caso de límite: n → 1000⁻ (por la izquierda)
+- Distancia seleccionada: 0,1
+Dominio: Extensión continua 0 ≤ n < 1000; la operación usa enteros de 0 a 999. n = 1000 no se evalúa.
+Modelo matemático:
+- R(n) = 100 + 400n/(1000 − n), con 0 ≤ n < 1000 (ms)
+- lím n→1000⁻ R(n) = +∞ (no es un valor; n = 1000 no pertenece al dominio)
+Identificador del modelo: serverlab-group4-response-transfer-v2
+Versión del modelo: group4-alignment-2026-11 (provisional)
+Escala gráfica: Eje horizontal lineal y eje vertical logarítmico de base 10.
+Resumen: Entre n = 980 y n = 999,99, R(n) pasa de 19 700 a 39 999 700 ms y crece sin cota. El usuario 1000 no se evalúa.
+
+Nota. Elaboración propia del Grupo #4 mediante ServerLab, a partir del modelo matemático hipotético del proyecto de investigación.
+Autoría: Desarrollado por el Grupo #4. Proyecto de Investigación de Cálculo I. Ingeniería en Sistemas. Universidad Latina de Costa Rica. III Cuatrimestre, 2026.
+Aclaración: los valores provienen de un modelo hipotético y provisional; no son mediciones de un servidor real.

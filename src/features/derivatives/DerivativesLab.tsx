@@ -33,7 +33,7 @@ import { tangentWindow } from './derivativeWindow';
 import { ExportButton } from '../exports/ExportButton';
 
 type ChartMode = 'tangent' | 'first' | 'second';
-const examples = exampleLoads([0, 25, 50, 65, 75, 90]);
+const examples = exampleLoads([0, 250, 500, 750, 900, 990]);
 const format = (value: number, digits = 4) =>
   new Intl.NumberFormat('es-CR', { maximumFractionDigits: digits }).format(
     Math.abs(value - Math.round(value)) < 0.00001 ? Math.round(value) : value,

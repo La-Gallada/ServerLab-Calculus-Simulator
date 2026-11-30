@@ -64,3 +64,9 @@
 | D-10-08 | Generar el QR con herramientas externas temporales, sin dependencia del proyecto.                    | adoptada  | Archivo estático verificado por decodificación.                                           |
 | P-10-01 | Probar Firefox y WebKit.                                                                             | pendiente | Requiere autorizar la descarga de navegadores.                                            |
 | P-10-02 | Verificar encabezados, icono de pestaña y vista previa social en producción.                         | pendiente | Sólo es posible tras publicar.                                                            |
+| D-11-01 | Adoptar R(n) = 100 + 400n/(1000 − n), con dominio operativo 0–999.                                   | adoptada  | Documento del Grupo #4; sustituye el modelo provisional-2026-11.                          |
+| D-11-02 | Modelar entrada 1 + 0,02t y salida 4 + 0,10t en 0–60 s; el total es su suma.                         | adoptada  | Ecuaciones del documento; reproducen 96, 420 y 516 MB.                                    |
+| D-11-03 | Añadir continuidad en n = 500 y figuras por flujo (20 en total).                                     | adoptada  | Representar las aplicaciones del documento.                                               |
+| D-11-04 | Mantener `status: provisional`.                                                                      | adoptada  | Falta la aprobación final del grupo.                                                      |
+| D-11-05 | Usar valores calculados por el motor donde la tabla original de límites difiere.                     | adoptada  | Esa tabla no era coherente con la función; no se editó el documento.                      |
+| P-11-01 | Regenerar el paquete académico y revisar su selección.                                               | pendiente | El versionado corresponde al modelo M10.                                                  |

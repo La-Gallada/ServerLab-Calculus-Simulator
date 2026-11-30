@@ -12,10 +12,15 @@ const catalog = [
   ['dashboard-response-time', 'dashboard'],
   ['limits-zero-approach', 'limits'],
   ['limits-capacity-approach', 'limits'],
+  ['limits-continuity-500', 'limits'],
   ['derivatives-tangent', 'derivatives'],
   ['derivatives-first', 'derivatives'],
   ['derivatives-second', 'derivatives'],
   ['integrals-rate-area', 'integrals'],
+  ['integrals-inbound-rate', 'integrals'],
+  ['integrals-outbound-rate', 'integrals'],
+  ['integrals-inbound-accumulated', 'integrals'],
+  ['integrals-outbound-accumulated', 'integrals'],
   ['integrals-accumulated-data', 'integrals'],
   ['integrals-example-0-30', 'integrals'],
   ['integrals-example-10-20', 'integrals'],
@@ -182,7 +187,7 @@ async function showAtTop(page: Page, selector: string) {
   await page.locator(selector).evaluate((element) => element.scrollIntoView({ block: 'start' }));
 }
 
-test('genera las 15 figuras con archivos reales y verificados', async ({ page, context }) => {
+test('genera las 20 figuras con archivos reales y verificados', async ({ page, context }) => {
   test.setTimeout(240_000);
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const expectCleanPage = watchPage(page);
@@ -221,7 +226,12 @@ test('genera las 15 figuras con archivos reales y verificados', async ({ page, c
     for (const row of [rows[0], rows[Math.floor(rows.length / 2)], rows[rows.length - 1]]) {
       const first = Number(row[0]);
       if (category === 'integrals') {
-        const accumulated = accumulatedData(first);
+        const flow = id.includes('inbound')
+          ? 'inbound'
+          : id.includes('outbound')
+            ? 'outbound'
+            : 'total';
+        const accumulated = accumulatedData(first, undefined, flow);
         expect(accumulated.ok && Number(row[2])).toBe(accumulated.ok && accumulated.value);
       } else if (category === 'derivatives' && id !== 'derivatives-tangent') {
         expect(Number(row[1])).toBeGreaterThan(0);
@@ -245,7 +255,7 @@ test('genera las 15 figuras con archivos reales y verificados', async ({ page, c
   }
   expect(problems).toEqual([]);
 
-  // Tema ServerLab: las mismas 15 figuras sin rótulos encimados.
+  // Tema ServerLab: las mismas 20 figuras sin rótulos encimados.
   await page.getByRole('radio', { name: /^ServerLab/ }).check();
   for (const [id] of catalog) {
     await figureButton(page, id).click();
@@ -267,11 +277,11 @@ test('mantiene figuras legibles con parámetros extremos', async ({ page, contex
   await page.goto('/#/exportaciones');
   const problems: string[] = [];
   const cases: [id: string, fields: [label: RegExp, value: string][]][] = [
-    ['dashboard-response-time', [[/Carga operativa/, '99']]],
+    ['dashboard-response-time', [[/Carga operativa/, '999']]],
     ['derivatives-tangent', [[/Punto de tangencia/, '0']]],
-    ['derivatives-tangent', [[/Punto de tangencia/, '99']]],
-    ['derivatives-first', [[/Punto marcado/, '99']]],
-    ['integrals-rate-area', [[/Límite inferior a/, '30']]],
+    ['derivatives-tangent', [[/Punto de tangencia/, '999']]],
+    ['derivatives-first', [[/Punto marcado/, '999']]],
+    ['integrals-rate-area', [[/Límite inferior a/, '60']]],
     [
       'integrals-rate-area',
       [
@@ -291,7 +301,7 @@ test('mantiene figuras legibles con parámetros extremos', async ({ page, contex
     ['optimization-response-region', [[/Umbral de respuesta L/, '25000']]],
     ['optimization-integer-verification', [[/Umbral de respuesta L/, '50']]],
     ['optimization-integer-verification', [[/Umbral de respuesta L/, '100']]],
-    ['optimization-integer-verification', [[/Umbral de respuesta L/, '19900']]],
+    ['optimization-integer-verification', [[/Umbral de respuesta L/, '399700']]],
     ['optimization-threshold-capacity', [[/Umbral de respuesta L/, '50']]],
     ['optimization-threshold-capacity', [[/Umbral de respuesta L/, '25000']]],
   ];
@@ -366,13 +376,13 @@ test('ofrece navegación, filtros, parámetros, resoluciones y paquete', async (
   await page.setViewportSize({ width: 1440, height: 900 });
 
   const items = page.getByRole('list', { name: 'Figuras disponibles' }).getByRole('button');
-  await expect(items).toHaveCount(15);
+  await expect(items).toHaveCount(20);
   const filter = page.getByRole('group', { name: 'Filtrar por módulo' });
   for (const [name, count] of [
     ['Dashboard', 1],
-    ['Límites', 2],
+    ['Límites', 3],
     ['Derivadas', 3],
-    ['Integrales', 4],
+    ['Integrales', 8],
     ['Optimización', 5],
   ] as const) {
     await filter.getByRole('button', { name }).click();
@@ -416,7 +426,7 @@ test('ofrece navegación, filtros, parámetros, resoluciones y paquete', async (
   expect(regional.name).toBe('serverlab-tasa-transferencia-10-20s-regional.csv');
   const regionalText = regional.bytes.toString('utf8');
   expect(regionalText.split('\r\n')[0].split(';')).toHaveLength(4);
-  expect(regionalText).toContain('\r\n0,5;5,1;');
+  expect(regionalText).toContain('\r\n0,5;5,06;');
   await regional.file.saveAs(`${generated}/csv/${regional.name}`);
 
   // Resoluciones reales.
@@ -476,7 +486,7 @@ test('ofrece navegación, filtros, parámetros, resoluciones y paquete', async (
   const end = zip.length - 22;
   expect(zip.readUInt32LE(end)).toBe(0x06054b50);
   const entries = zip.readUInt16LE(end + 10);
-  expect(entries).toBe(60);
+  expect(entries).toBe(80);
   let offset = zip.readUInt32LE(end + 16);
   const names: string[] = [];
   for (let index = 0; index < entries; index += 1) {
@@ -493,7 +503,7 @@ test('ofrece navegación, filtros, parámetros, resoluciones y paquete', async (
     names.push(name);
     offset += 46 + nameLength;
   }
-  expect(new Set(names).size).toBe(60);
+  expect(new Set(names).size).toBe(80);
   await expect(page.getByText(/Paquete generado/)).toBeVisible();
 
   await page.getByRole('link', { name: 'Ir al Dashboard' }).click();

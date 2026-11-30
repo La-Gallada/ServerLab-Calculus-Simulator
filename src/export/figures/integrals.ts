@@ -3,9 +3,16 @@ import {
   buildIntegralFigure,
   exampleApplications,
   figureIds,
+  integralFigureId,
   type FigureKind,
 } from '../../features/integrals/integralFigures';
-import { accumulatedData, success, transferRate } from '../../math';
+import {
+  accumulatedData,
+  flowParameters,
+  success,
+  transferRate,
+  type TransferFlow,
+} from '../../math';
 import { equals, formatValue } from '../format';
 import type { ParameterSpec, ParameterValues, Variable, XY } from '../types';
 import { linearAxis, niceCeiling, numberValue, ticks, type FigureDefinition } from './shared';
@@ -19,9 +26,8 @@ const variables: Variable[] = [
   { symbol: 'D(a,b)', meaning: 'datos transferidos en [a,b]', unit: 'MB' },
 ];
 
-const formulas = () => {
-  const { initialRateMbps: initial, rateIncreaseMbpsPerSecond: increase } =
-    mathModelConfig.transfer;
+const formulas = (flow: TransferFlow = 'total') => {
+  const { initialRateMBps: initial, rateIncreaseMBpsPerSecond: increase } = flowParameters(flow);
   return [
     `T(t) = ${formatValue(initial, 6)} + ${formatValue(increase, 6)}t (MB/s), con 0 ≤ t ≤ ${maximumTime()}`,
     `A(t) = ${formatValue(initial, 6)}t + ${formatValue(increase / 2, 6)}t² (MB)`,
@@ -50,16 +56,23 @@ const intervalParameters = (): ParameterSpec[] => [
   },
 ];
 
-function content(kind: FigureKind, a: number, b: number, id: string, slug: string) {
-  const built = buildIntegralFigure(kind, a, b, id);
+function content(
+  kind: FigureKind,
+  a: number,
+  b: number,
+  id: string,
+  slug: string,
+  flow: TransferFlow = 'total',
+) {
+  const built = buildIntegralFigure(kind, a, b, id, flow);
   if (!built.ok) return built;
   const figure = built.value;
-  const startRate = transferRate(a);
-  const endRate = transferRate(b);
-  const startData = accumulatedData(a);
-  const endData = accumulatedData(b);
-  const peakRate = transferRate(maximumTime());
-  const peakData = accumulatedData(maximumTime());
+  const startRate = transferRate(a, undefined, flow);
+  const endRate = transferRate(b, undefined, flow);
+  const startData = accumulatedData(a, undefined, flow);
+  const endData = accumulatedData(b, undefined, flow);
+  const peakRate = transferRate(maximumTime(), undefined, flow);
+  const peakData = accumulatedData(maximumTime(), undefined, flow);
   if (!startRate.ok) return startRate;
   if (!endRate.ok) return endRate;
   if (!startData.ok) return startData;
@@ -101,9 +114,7 @@ function content(kind: FigureKind, a: number, b: number, id: string, slug: strin
       ];
 
   return success({
-    title: isRate
-      ? `Tasa de transferencia y área bajo la curva en ${interval}`
-      : `Datos acumulados y diferencia A(b) − A(a) en ${interval}`,
+    title: `${figure.title} en ${interval}`,
     notes: isRate
       ? [
           zero
@@ -181,7 +192,7 @@ function content(kind: FigureKind, a: number, b: number, id: string, slug: strin
           {
             kind: 'line' as const,
             role: 'integral' as const,
-            label: 'T(t): tasa de transferencia',
+            label: figure.legend[0].label,
           },
           { kind: 'fill' as const, role: 'area' as const, label: 'Área entre a y b' },
           { kind: 'line' as const, role: 'tangent' as const, label: 'Límites a y b' },
@@ -272,6 +283,33 @@ export const accumulatedFigure: FigureDefinition = {
       `datos-acumulados-${rangeSlug(values)}`,
     ),
 };
+
+const flowDefinition = (
+  flow: Exclude<TransferFlow, 'total'>,
+  kind: FigureKind = 'rate',
+): FigureDefinition => ({
+  id: integralFigureId(kind, flow),
+  category: 'integrals',
+  name: `${kind === 'rate' ? 'Tasa' : 'Datos acumulados'} de ${flow === 'inbound' ? 'entrada' : 'salida'}`,
+  description: `${kind === 'rate' ? 'Tasa lineal y área' : 'Acumulado y diferencia de alturas'} del flujo de ${flow === 'inbound' ? 'entrada' : 'salida'} en el intervalo elegido.`,
+  variables,
+  formulas: () => formulas(flow),
+  parameters: intervalParameters(),
+  build: (values) =>
+    content(
+      kind,
+      numberValue(values, 'a'),
+      numberValue(values, 'b'),
+      integralFigureId(kind, flow),
+      `${kind === 'rate' ? 'tasa' : 'acumulado'}-${flow === 'inbound' ? 'entrada' : 'salida'}-${rangeSlug(values)}`,
+      flow,
+    ),
+});
+
+export const inboundRateFigure = flowDefinition('inbound');
+export const outboundRateFigure = flowDefinition('outbound');
+export const inboundAccumulatedFigure = flowDefinition('inbound', 'accumulated');
+export const outboundAccumulatedFigure = flowDefinition('outbound', 'accumulated');
 
 export const integralExampleFigures: FigureDefinition[] = exampleApplications.map((example) => {
   const { id, startSeconds: a, endSeconds: b } = example;

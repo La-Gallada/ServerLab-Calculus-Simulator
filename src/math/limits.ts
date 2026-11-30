@@ -12,11 +12,14 @@ export function verticalAsymptote(config: MathModelConfig = mathModelConfig): nu
   return config.response.referenceCapacityUsers;
 }
 export function capacityApproximations(
-  users: readonly number[] = [90, 95, 99, 99.5, 99.9, 99.99],
+  users: readonly number[] | undefined = undefined,
   config: MathModelConfig = mathModelConfig,
 ): MathResult<ResponsePoint[]> {
   const points: ResponsePoint[] = [];
-  for (const value of users) {
+  const samples =
+    users ??
+    [10, 5, 1, 0.5, 0.1, 0.01].map((distance) => config.response.referenceCapacityUsers - distance);
+  for (const value of samples) {
     const result = responseTime(value, config);
     if (!result.ok) return result;
     points.push({ users: value, responseMs: result.value });

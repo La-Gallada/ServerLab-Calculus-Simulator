@@ -1,5 +1,7 @@
 # Paquete académico provisional de ServerLab
 
+> **Obsoleto desde M11. No usar.** Estas figuras y datos corresponden al modelo anterior (capacidad 100, 0–30 s). La aplicación usa ahora el modelo del Grupo #4 y el paquete definitivo aún no se ha generado.
+
 **No es la entrega académica definitiva.** Las figuras y los datos corresponden a un modelo matemático **hipotético y provisional**, pendiente de confirmación por el grupo. No son mediciones de un servidor real.
 
 Desarrollado por el Grupo #4. Proyecto de Investigación de Cálculo I. Ingeniería en Sistemas. Universidad Latina de Costa Rica. III Cuatrimestre, 2026.

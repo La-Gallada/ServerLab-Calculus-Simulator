@@ -15,12 +15,12 @@ function valueOf<T>(result: MathResult<T>): T {
 }
 const response = (users: number) => valueOf(responseTime(users));
 
-describe('casos de referencia de M07', () => {
+describe('casos de referencia migrados a M11', () => {
   it.each([
-    [100, 0, 0, 100, 102.020202],
-    [300, 50, 50, 300, 308.1632653],
-    [500, 66, 66.6666667, 488.2352941, 506.0606061],
-    [1000, 81, 81.8181818, 952.6315789, 1011.1111111],
+    [100, 0, 0, 100, 100.4004004],
+    [300, 333, 333.3333333, 299.7001499, 300.6006006],
+    [500, 500, 500, 500, 501.6032064],
+    [1000, 692, 692.3076923, 998.7012987, 1002.9315961],
   ])('L = %s ms', (threshold, maximum, frontier, atMaximum, atNext) => {
     const result = optimizeResponseThreshold(threshold);
     if (result.kind !== 'feasible') throw new Error('Se esperaba solución factible');
@@ -36,14 +36,17 @@ describe('casos de referencia de M07', () => {
     expect(optimizeResponseThreshold(99.99).kind).toBe('no-feasible-load');
   });
 
-  it.each([19900, 20000, 25000])('limita el máximo a 99 sin evaluar R(100): L = %s', (limit) => {
-    const result = optimizeResponseThreshold(limit);
-    expect(result).toMatchObject({ kind: 'feasible', maximumIntegerUsers: 99 });
-    if (result.kind === 'feasible') expect(result.responseAtNextUserMs).toBeUndefined();
-  });
+  it.each([399700, 400000, 500000])(
+    'limita el máximo a 999 sin evaluar R(1000): L = %s',
+    (limit) => {
+      const result = optimizeResponseThreshold(limit);
+      expect(result).toMatchObject({ kind: 'feasible', maximumIntegerUsers: 999 });
+      if (result.kind === 'feasible') expect(result.responseAtNextUserMs).toBeUndefined();
+    },
+  );
 
   it('coincide con una búsqueda exhaustiva para umbrales con dos decimales', () => {
-    const responses = Array.from({ length: 100 }, (_, users) => response(users));
+    const responses = Array.from({ length: 1000 }, (_, users) => response(users));
     let mismatches = 0;
     for (let cents = 10_000; cents <= 2_500_000; cents += 7) {
       const limit = cents / 100;
@@ -70,9 +73,9 @@ describe('figura de respuesta y región factible', () => {
       const figure = valueOf(buildResponseFigure(limit, 65));
       const [start, frontier] = figure.regions.feasible!;
       expect(start).toBe(0);
-      expect(figure.regions.infeasible).toEqual([frontier, 100]);
+      expect(figure.regions.infeasible).toEqual([frontier, 1000]);
       for (const point of figure.data) {
-        expect(point.users).toBeLessThan(100);
+        expect(point.users).toBeLessThan(1000);
         expect(Number.isFinite(point.responseMs)).toBe(true);
         if (point.users < frontier - 1e-9) expect(point.responseMs).toBeLessThanOrEqual(limit);
         if (point.users > frontier + 1e-9) expect(point.responseMs).toBeGreaterThan(limit);
@@ -91,17 +94,12 @@ describe('figura de respuesta y región factible', () => {
       'next',
       'current',
     ]);
-    expect(figure.points.map((point) => point.users)).toEqual([
-      expect.closeTo(66.6666667, 6),
-      66,
-      67,
-      65,
-    ]);
+    expect(figure.points.map((point) => point.users)).toEqual([500, 500, 501, 65]);
   });
 
   it('no inventa frontera cuando no hay solución', () => {
     const figure = valueOf(buildResponseFigure(50, 65));
-    expect(figure.regions).toEqual({ feasible: null, infeasible: [0, 100] });
+    expect(figure.regions).toEqual({ feasible: null, infeasible: [0, 1000] });
     expect(figure.points.map((point) => point.role)).toEqual(['current']);
     expect(figure.legend.map((item) => item.marker)).not.toContain('frontier');
     expect(valueOf(buildVerificationFigure(50))).toBeNull();
@@ -115,17 +113,17 @@ describe('figura de respuesta y región factible', () => {
     expect(verification.points.map((point) => point.users)).toEqual([0, 0, 1]);
   });
 
-  it('omite el siguiente usuario cuando el máximo es 99', () => {
-    const verification = valueOf(buildVerificationFigure(25000))!;
+  it('omite el siguiente usuario cuando el máximo es 999', () => {
+    const verification = valueOf(buildVerificationFigure(399700))!;
     expect(verification.points.map((point) => point.role)).toEqual(['intersection', 'maximum']);
-    expect(verification.integers.at(-1)?.users).toBe(99);
-    expect(verification.data.every((point) => point.users < 100)).toBe(true);
+    expect(verification.integers.at(-1)?.users).toBe(999);
+    expect(verification.data.every((point) => point.users < 1000)).toBe(true);
   });
 
   it('rechaza umbrales y cargas inválidas sin convertirlas en cero', () => {
     expect(buildResponseFigure(Number.NaN, 65).ok).toBe(false);
     expect(buildCapacityFigure(Number.POSITIVE_INFINITY).ok).toBe(false);
-    expect(buildResponseFigure(500, 100)).toMatchObject({
+    expect(buildResponseFigure(500, 1000)).toMatchObject({
       ok: false,
       error: { code: 'singularity' },
     });
@@ -154,13 +152,13 @@ describe('relación entre umbral y capacidad', () => {
     expect(figure.domainMs[0]).toBeLessThan(mathModelConfig.response.baseResponseMs);
     for (const point of [...figure.steps, ...figure.continuous])
       expect(point.thresholdMs).toBeGreaterThanOrEqual(100);
-    expect(figure.continuous.at(-1)?.continuousUsers).toBeCloseTo(90.4761905, 6);
+    expect(figure.continuous.at(-1)?.continuousUsers).toBeCloseTo(826.0869565, 6);
   });
 
-  it('amplía el dominio para umbrales altos sin superar 99 usuarios', () => {
+  it('amplía el dominio para umbrales altos sin superar 999 usuarios', () => {
     const wide = valueOf(buildCapacityFigure(25000));
     expect(wide.domainMs[1]).toBe(25000);
-    expect(Math.max(...wide.steps.map((point) => point.maximumUsers!))).toBe(99);
+    expect(Math.max(...wide.steps.map((point) => point.maximumUsers!))).toBe(984);
   });
 
   it('conserva identificadores y metadatos estables', () => {
@@ -214,7 +212,7 @@ describe('validación del campo de umbral', () => {
     ['1.000,5', 'non-finite'],
     ['1,000', 'non-finite'],
     ['-5', 'negative-value'],
-    ['25000,01', 'outside-domain'],
+    ['500000,01', 'outside-domain'],
   ])('rechaza «%s»', (text, code) =>
     expect(parseThreshold(text)).toMatchObject({ ok: false, error: { code } }),
   );

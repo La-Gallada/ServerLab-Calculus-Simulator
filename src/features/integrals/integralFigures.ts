@@ -4,6 +4,7 @@ import {
   transferCurve,
   transferredData,
   type MathResult,
+  type TransferFlow,
   type TransferPoint,
 } from '../../math';
 
@@ -31,6 +32,7 @@ export interface IntegralFigure {
   model: { id: string; version: string; status: string };
   interval: { startSeconds: number; endSeconds: number };
   transferredMB: number;
+  flow: TransferFlow;
   data: IntegralSeriesPoint[];
 }
 
@@ -38,6 +40,9 @@ export const figureIds: Record<FigureKind, string> = {
   rate: 'integrals-rate-area',
   accumulated: 'integrals-accumulated-data',
 };
+
+export const integralFigureId = (kind: FigureKind, flow: TransferFlow) =>
+  flow === 'total' ? figureIds[kind] : `integrals-${flow}-${kind}`;
 
 export const exampleApplications = [
   { id: 'integrals-example-0-30', startSeconds: 0, endSeconds: 30 },
@@ -50,10 +55,17 @@ const samplesPerSecond = 2;
 export function integralSeries(
   startSeconds: number,
   endSeconds: number,
+  flow: TransferFlow = 'total',
 ): MathResult<IntegralSeriesPoint[]> {
   const maximum = mathModelConfig.transfer.maximumTimeSeconds;
-  const domain = transferCurve(0, maximum, Math.round(maximum * samplesPerSecond) + 1);
-  const limits = transferCurve(startSeconds, endSeconds, 2);
+  const domain = transferCurve(
+    0,
+    maximum,
+    Math.round(maximum * samplesPerSecond) + 1,
+    undefined,
+    flow,
+  );
+  const limits = transferCurve(startSeconds, endSeconds, 2, undefined, flow);
   if (!domain.ok) return domain;
   if (!limits.ok) return limits;
   const bySecond = new Map<number, TransferPoint>();
@@ -77,25 +89,31 @@ export function buildIntegralFigure(
   kind: FigureKind,
   startSeconds: number,
   endSeconds: number,
-  id: string = figureIds[kind],
+  id: string | undefined = undefined,
+  flow: TransferFlow = 'total',
 ): MathResult<IntegralFigure> {
-  const total = transferredData(startSeconds, endSeconds);
+  const total = transferredData(startSeconds, endSeconds, undefined, flow);
   if (!total.ok) return total;
-  const series = integralSeries(startSeconds, endSeconds);
+  const series = integralSeries(startSeconds, endSeconds, flow);
   if (!series.ok) return series;
   const { units } = mathModelConfig;
   const isRate = kind === 'rate';
   return success({
-    id,
+    id: id ?? integralFigureId(kind, flow),
     kind,
-    title: isRate ? 'Tasa de transferencia y área bajo la curva' : 'Datos acumulados',
+    title: isRate
+      ? `Tasa ${flow === 'inbound' ? 'de entrada' : flow === 'outbound' ? 'de salida' : 'total'} y área bajo la curva`
+      : `Datos acumulados ${flow === 'total' ? 'totales' : flow === 'inbound' ? 'recibidos' : 'enviados'}`,
     xAxis: { label: 'Tiempo transcurrido (t)', unit: units.time },
     yAxis: isRate
       ? { label: 'Tasa de transferencia', unit: units.transferRate }
       : { label: 'Datos acumulados', unit: units.transferredData },
     legend: isRate
       ? [
-          { label: 'T(t): tasa de transferencia', marker: 'line' },
+          {
+            label: `${flow === 'inbound' ? 'Tentrada' : flow === 'outbound' ? 'Tsalida' : 'Ttotal'}(t): tasa de transferencia`,
+            marker: 'line',
+          },
           { label: 'Área entre a y b: D(a,b)', marker: 'area' },
           { label: 'Límites a y b', marker: 'dashed-line' },
         ]
@@ -112,6 +130,7 @@ export function buildIntegralFigure(
     },
     interval: { startSeconds, endSeconds },
     transferredMB: total.value,
+    flow,
     data: series.value,
   });
 }
